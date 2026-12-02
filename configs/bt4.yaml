@@ -1,0 +1,44 @@
+task: bt4
+inherits: configs/common.yaml
+status: blocked_missing_dataset_and_textlabels
+
+data:
+  train_dir: data/raw/words/train
+  test_dir: null
+  text_labels: null
+  expected_train_speakers: 20
+  expected_classes: 52
+  expected_train_files: 1040
+
+region:
+  source: detected_speech
+  use: full_detected_word
+
+features:
+  dimensions: 39
+  composition: [static, delta, delta_delta]
+
+search:
+  n_states: [3, 5, 7]
+  n_states_status: provisional_until_word_dataset_audit
+  n_mixes: [1, 2, 3]
+  validation: group_k_fold
+  n_splits: 5
+
+model:
+  type: gmm_hmm
+  topology: left_to_right
+  covariance_type: diag
+  score: sequence_log_likelihood
+  status: provisional_until_teacher_code_checked
+
+training:
+  keep_sequence_boundaries: true
+  save_em_history: true
+  retrain_best_on_all_train: true
+
+inference:
+  offline: true
+  retrain_on_test: false
+  require_internet: false
+  allow_unlabeled_test: true

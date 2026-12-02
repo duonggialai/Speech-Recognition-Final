@@ -1,0 +1,43 @@
+# Python and test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+/build/
+/dist/
+*.whl
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Raw/private/course-provided data and copyrighted references
+/Dataset_vowels/
+/data/raw/
+/data/cache/
+/Tai lieu tham khao/
+/K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx
+
+# Generated artifacts and large model files
+/checkpoints/*
+!/checkpoints/README.md
+/results/*
+!/results/README.md
+/tmp/
+*.joblib
+*.pkl
+*.pickle
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

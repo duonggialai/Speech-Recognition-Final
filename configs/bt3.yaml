@@ -1,0 +1,43 @@
+task: bt3
+inherits: configs/common.yaml
+
+region:
+  source: detected_speech
+  use: full_detected_region
+  status: provisional_region
+
+features:
+  base_mfcc: 13
+  dimensions: [13, 26, 39]
+  composition:
+    13: [static]
+    26: [static, delta]
+    39: [static, delta, delta_delta]
+  status: provisional_mfcc_convention
+
+search:
+  n_states: [3, 4, 5]
+  n_mixes: [1, 2, 3]
+  expected_combinations: 27
+  validation: group_k_fold
+  n_splits: 5
+
+model:
+  type: gmm_hmm
+  topology: left_to_right
+  covariance_type: diag
+  max_iterations: 100
+  tolerance: 0.001
+  seed: 42
+  score: sequence_log_likelihood
+  status: provisional_until_teacher_code_checked
+
+training:
+  keep_sequence_boundaries: true
+  save_em_history: true
+  retrain_best_on_all_train: true
+
+evaluation:
+  label_order: [a, e, i, o, u]
+  export_all_search_rows: true
+  export_predictions: true

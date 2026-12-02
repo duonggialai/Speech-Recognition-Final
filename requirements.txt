@@ -1,0 +1,15 @@
+# Baseline dependency set. Versions will be pinned only after Stage 1
+# compatibility tests pass on the selected Python 3.11 Windows runtime.
+numpy
+scipy
+librosa
+soundfile
+scikit-learn
+hmmlearn
+pandas
+matplotlib
+seaborn
+joblib
+PyYAML
+pytest
+pytest-cov

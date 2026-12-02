@@ -1,0 +1,24 @@
+task: bt1
+inherits: configs/common.yaml
+
+region:
+  source: detected_speech
+  stable_fraction: middle_third
+
+features:
+  type: fft_magnitude
+  n_fft: [512, 1024, 2048]
+  representation: full_fft
+  normalization: none
+  status: baseline_stage1_full_fft
+
+model:
+  type: two_level_mean_prototype
+  distance: euclidean
+  decision: minimum_distance
+
+evaluation:
+  label_order: [a, e, i, o, u]
+  select_confusion_by: highest_test_accuracy_required_by_exam
+  export_predictions: true
+  export_prototypes: true
