@@ -16,6 +16,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", default="results/bt1")
     parser.add_argument("--run-id", default=None)
     parser.add_argument(
+        "--magnitude-transform",
+        choices=("linear", "log1p"),
+        default=None,
+        help="override the FFT magnitude transform for a controlled experiment",
+    )
+    parser.add_argument(
         "--normalization",
         choices=("none", "l2"),
         default=None,
@@ -40,6 +46,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_root=args.output_root,
             run_id=args.run_id,
             n_ffts=args.n_fft,
+            magnitude_transform=args.magnitude_transform,
             normalization=args.normalization,
         )
     except (BT1PipelineError, FileExistsError, ValueError) as exc:

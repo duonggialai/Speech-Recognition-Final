@@ -10,6 +10,7 @@ from assignments.bt1.pipeline import (
     l2_normalize,
     mean_frame_spectra,
     predict_vector,
+    transform_magnitude,
 )
 from speechlab.data.manifest import load_vowel_manifest
 
@@ -27,6 +28,25 @@ def test_mean_frame_spectra_is_first_equal_weight_average() -> None:
 def test_mean_frame_spectra_rejects_invalid_values() -> None:
     with pytest.raises(ValueError, match="NaN or Inf"):
         mean_frame_spectra(np.array([[1.0, np.nan]], dtype=np.float32))
+
+
+def test_transform_magnitude_linear_preserves_values() -> None:
+    spectra = np.array([[0.0, 1.0, 3.0]], dtype=np.float32)
+    np.testing.assert_array_equal(transform_magnitude(spectra, "linear"), spectra)
+
+
+def test_transform_magnitude_log1p_matches_numpy() -> None:
+    spectra = np.array([[0.0, 1.0, 3.0]], dtype=np.float32)
+    transformed = transform_magnitude(spectra, "log1p")
+    np.testing.assert_allclose(transformed, np.log1p(spectra), rtol=1e-6)
+    assert transformed.dtype == np.float32
+
+
+def test_transform_magnitude_rejects_negative_or_unknown_input() -> None:
+    with pytest.raises(ValueError, match="non-negative"):
+        transform_magnitude(np.array([[-1.0]], dtype=np.float32), "log1p")
+    with pytest.raises(ValueError, match="unsupported"):
+        transform_magnitude(np.ones((1, 2), dtype=np.float32), "sqrt")
 
 
 def test_fit_prototypes_averages_file_vectors_not_pooled_frames() -> None:

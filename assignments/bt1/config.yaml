@@ -9,6 +9,7 @@ features:
   type: fft_magnitude
   n_fft: [512, 1024, 2048]
   representation: full_fft
+  magnitude_transform: linear
   normalization: none
   status: baseline_stage1_full_fft
 

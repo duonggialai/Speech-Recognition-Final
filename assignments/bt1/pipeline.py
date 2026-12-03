@@ -118,6 +118,23 @@ def mean_frame_spectra(spectra: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(values.mean(axis=0), dtype=np.float32)
 
 
+def transform_magnitude(spectra: np.ndarray, method: str = "linear") -> np.ndarray:
+    """Apply a pointwise transform to non-negative FFT magnitudes."""
+
+    values = np.asarray(spectra, dtype=np.float32)
+    if values.ndim != 2 or values.shape[0] == 0 or values.shape[1] == 0:
+        raise ValueError(f"expected non-empty 2-D spectra, got {values.shape}")
+    if not np.isfinite(values).all():
+        raise ValueError("spectra contain NaN or Inf")
+    if np.any(values < 0):
+        raise ValueError("magnitude spectra must be non-negative")
+    if method == "linear":
+        return np.ascontiguousarray(values)
+    if method == "log1p":
+        return np.ascontiguousarray(np.log1p(values), dtype=np.float32)
+    raise ValueError(f"unsupported magnitude transform: {method}")
+
+
 def l2_normalize(vector: np.ndarray, *, eps: float = 1e-12) -> np.ndarray:
     """Scale one finite feature vector to unit Euclidean norm."""
 
@@ -196,6 +213,7 @@ def extract_file_vector(
     target_sample_rate: int = 16000,
     endpoint_config: EndpointConfig | None = None,
     framing_config: FramingConfig | None = None,
+    magnitude_transform: str = "linear",
     normalization: str = "none",
 ) -> FileFFTVector:
     """Extract one equal-weight FFT vector from the stable third of one WAV."""
@@ -218,6 +236,7 @@ def extract_file_vector(
         framing_config or FramingConfig(),
     )
     spectra = extract_fft(frames, n_fft)
+    spectra = transform_magnitude(spectra, magnitude_transform)
     vector = mean_frame_spectra(spectra)
     if normalization == "l2":
         vector = l2_normalize(vector)
@@ -314,6 +333,7 @@ def _extract_rows(
     target_rate = int(config["audio"]["target_sample_rate"])
     endpoint_config = _endpoint_config(config)
     framing_config = _framing_config(config)
+    magnitude_transform = str(config["features"].get("magnitude_transform", "linear"))
     normalization = str(config["features"]["normalization"])
     features: list[FileFFTVector] = []
     failures: list[FailureRow] = []
@@ -327,6 +347,7 @@ def _extract_rows(
                     target_sample_rate=target_rate,
                     endpoint_config=endpoint_config,
                     framing_config=framing_config,
+                    magnitude_transform=magnitude_transform,
                     normalization=normalization,
                 )
             )
@@ -486,6 +507,9 @@ def _run_fft(
                 target_sample_rate=sample_rate,
                 endpoint_config=endpoint_config,
                 framing_config=framing_config,
+                magnitude_transform=str(
+                    config["features"].get("magnitude_transform", "linear")
+                ),
                 normalization=str(config["features"]["normalization"]),
             )
             predicted, distances = predict_vector(feature.vector, prototypes, labels)
@@ -611,6 +635,7 @@ def _run_summary(
     results: Sequence[FFTResult],
     best: FFTResult,
     dataset_summary: Mapping[str, object],
+    magnitude_transform: str,
     normalization: str,
 ) -> None:
     lines = [
@@ -618,6 +643,7 @@ def _run_summary(
         "",
         "- Status: PASS",
         f"- Dataset: train={dataset_summary['train']}, test={dataset_summary['test']}",
+        f"- Magnitude transform: {magnitude_transform}",
         f"- Vector normalization: {normalization}",
         "- Failed-file policy: failed test files count as incorrect",
         "- Model selection note: best N_FFT is reported only because the exam explicitly requires comparison of all three required FFT sizes.",
@@ -666,6 +692,7 @@ def run_bt1(
     output_root: str | Path = "results/bt1",
     run_id: str | None = None,
     n_ffts: Sequence[int] | None = None,
+    magnitude_transform: str | None = None,
     normalization: str | None = None,
 ) -> Path:
     """Run the complete required BT1 baseline and export reproducible artifacts."""
@@ -675,6 +702,15 @@ def run_bt1(
     if not config_file.is_absolute():
         config_file = root / config_file
     config = deepcopy(load_config(config_file, project_root=root))
+    selected_transform = magnitude_transform or str(
+        config["features"].get("magnitude_transform", "linear")
+    )
+    if selected_transform not in {"linear", "log1p"}:
+        raise BT1PipelineError(
+            "magnitude_transform must be 'linear' or 'log1p', "
+            f"got {selected_transform!r}"
+        )
+    config["features"]["magnitude_transform"] = selected_transform
     selected_normalization = normalization or str(config["features"]["normalization"])
     if selected_normalization not in {"none", "l2"}:
         raise BT1PipelineError(
@@ -708,6 +744,7 @@ def run_bt1(
         "run_id": resolved_run_id,
         "selected_n_fft": list(selected_n_ffts),
         "failed_test_policy": "failed files count as incorrect",
+        "magnitude_transform": selected_transform,
         "normalization": selected_normalization,
     }
     (run_dir / "config.yaml").write_text(
@@ -729,6 +766,7 @@ def run_bt1(
     _write_json(run_dir / "dataset_summary.json", dataset_summary)
 
     log(f"BT1 run_id={resolved_run_id}")
+    log(f"magnitude_transform={selected_transform}")
     log(f"normalization={selected_normalization}")
     log(f"dataset train={dataset_summary['train']} test={dataset_summary['test']}")
     results: list[FFTResult] = []
@@ -786,6 +824,7 @@ def run_bt1(
             "status": "PASS",
             "best_n_fft": best.n_fft,
             "best_accuracy": best.metrics.accuracy,
+            "magnitude_transform": selected_transform,
             "normalization": selected_normalization,
             "results": accuracy_rows,
         },
@@ -795,6 +834,7 @@ def run_bt1(
         results,
         best,
         dataset_summary,
+        selected_transform,
         selected_normalization,
     )
     log(f"PASS: best N_FFT={best.n_fft}, accuracy={best.metrics.accuracy:.6f}")

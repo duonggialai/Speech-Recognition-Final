@@ -51,6 +51,28 @@
 - Đổi output mặc định của `validation.py` thành `results/bt1`.
 - Kết quả: không còn folder BT1 nằm ngoài `results/bt1/`.
 
+## 03/12/2026 - Thử nghiệm log1p magnitude không dùng L2
+
+- Giả thuyết: `log1p(|FFT|)` nén các đỉnh phổ lớn, giúp khoảng cách Euclidean chú ý hơn đến hình dạng phổ.
+- Thay đổi: thêm `magnitude_transform: linear|log1p` vào pipeline, CLI và validation; mặc định vẫn là `linear`.
+- Đối chứng E2: `log1p + normalization=none`, FFT512, cùng 5-fold GroupKFold theo speaker trên 28 người train.
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt1\validation.py --project-root . --n-fft 512 --magnitude-transform log1p --normalization none --run-id validation_log_none_512`.
+- Test sau thay đổi: `28 passed in 12.66s`.
+- Validation E2: mean 81.87%, std 12.96%, min 64.00%, max 96.67%.
+- So sánh: cao hơn baseline `linear + none` 69.07%, nhưng thấp hơn `linear + l2` 86.53% và biến thiên lớn hơn.
+- Quyết định: không chạy E2 trên 70 file test vì không thắng candidate đã chọn bằng validation; chưa thử kết hợp `log1p + l2`.
+- Kết quả lưu tại `results/bt1/validation_log_none_512/`.
+
+## 03/12/2026 - Kết hợp log1p magnitude với L2
+
+- Cấu hình: `magnitude_transform=log1p`, `normalization=l2`, FFT512 trên cùng 5-fold GroupKFold train-only.
+- Validation: mean 92.00%, std 4.69%, min 86.67%, max 96.67%; cao hơn `linear + L2` 5.47 điểm phần trăm.
+- Vì thắng validation, cấu hình được fit lại bằng đủ 28 speaker train và chạy test chính thức với FFT512/1024/2048.
+- Test run `log_l2_v1`: cả ba FFT đạt 63/70 = 90.00%, failed=0; tăng 2 file đúng so với `l2_v1`.
+- Theo nhãn ở FFT512: `/a/` 13, `/e/` 12, `/i/` 11, `/o/` 13, `/u/` 14 mẫu đúng.
+- Kết quả lưu tại `results/bt1/validation_log_l2_512/` và `results/bt1/log_l2_v1/`.
+- Cấu hình mặc định vẫn là baseline `linear + none`; candidate tốt nhất phải được gọi rõ bằng hai tùy chọn CLI.
+
 ## Mẫu ghi lần làm việc tiếp theo
 
 - Thời gian:

@@ -47,3 +47,21 @@
 - Trade-off: tổng thể tăng 5 file đúng nhưng `/i/` giảm 2 file; `/u/` tăng 3 file.
 - Cấu hình mặc định: chưa đổi, vẫn `none` để bảo toàn baseline và yêu cầu người dùng quyết định chính thức.
 - Trạng thái: VALIDATED_CANDIDATE.
+
+## BT1-D006 - Không đưa log1p đơn lẻ vào test chính thức
+
+- Giả thuyết: nén phổ bằng `log1p` có thể giảm ảnh hưởng của các bin biên độ rất lớn mà không cần L2.
+- So sánh train-only: `linear + none` 69.07%, `log1p + none` 81.87%, `linear + l2` 86.53% mean accuracy.
+- Quyết định: giữ kết quả `log1p + none` ở mức validation và không chạy trên test vì chưa vượt `linear + l2`.
+- Lý do: test không được dùng để lựa chọn hoặc tiếp tục tối ưu cấu hình.
+- Bằng chứng: `results/bt1/validation_log_none_512/`.
+- Trạng thái: REJECTED_AS_FINAL_CANDIDATE.
+
+## BT1-D007 - Chọn log1p kết hợp L2 bằng validation
+
+- So sánh train-only: `linear + L2` đạt 86.53%, `log1p + L2` đạt 92.00% mean accuracy.
+- Quyết định: chọn cấu hình kết hợp, fit lại trên đủ 28 speaker train rồi chạy test.
+- Test: 63/70 = 90.00% cho cả FFT512/1024/2048, tăng 2 file đúng so với L2 đơn lẻ.
+- Tie-break: ba FFT bằng nhau nên tiếp tục chọn FFT512 theo BT1-D003.
+- Cấu hình mặc định: vẫn giữ baseline để các kết quả cũ tái lập; candidate dùng CLI `--magnitude-transform log1p --normalization l2`.
+- Trạng thái: VALIDATED_CANDIDATE.
