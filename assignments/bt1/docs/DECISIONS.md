@@ -7,6 +7,27 @@
 - Normalization: chưa dùng.
 - Trạng thái: ACCEPTED.
 
+## BT1-D002 - Chính sách lỗi train/test
+
+- Quyết định: nếu bất kỳ file train nào lỗi thì dừng cấu hình và xuất `train_failures.csv`; file test lỗi vẫn tạo prediction với `status=error` và tính là sai.
+- Lý do: không âm thầm giảm dữ liệu train hoặc tăng accuracy bằng cách bỏ file test.
+- Bằng chứng: baseline có train 140/140, test 70/70 và failed=0.
+- Trạng thái: ACCEPTED.
+
+## BT1-D003 - Tie-break khi ba FFT có cùng accuracy
+
+- Quyết định: ưu tiên `N_FFT` nhỏ hơn khi accuracy bằng nhau.
+- Lý do: chọn cấu hình đơn giản hơn, đồng thời khai báo quy tắc trước khi diễn giải kết quả.
+- Bằng chứng: run `20261203_223614` cho 80% ở cả 512/1024/2048; FFT512 được chọn để xuất confusion matrix tốt nhất.
+- Trạng thái: ACCEPTED.
+
+## BT1-D004 - Lưu full FFT và giải thích tính đối xứng
+
+- Quyết định: prototype giữ đủ `N_FFT` phần tử và đồ thị dùng toàn bộ trục 0-16 kHz.
+- Lý do: bám số chiều trong đề; phổ của tín hiệu thực đối xứng quanh Nyquist nên hình có hai nửa phản chiếu.
+- Phương án chưa dùng: rFFT một phía.
+- Trạng thái: ACCEPTED.
+
 ## Mẫu quyết định tiếp theo
 
 - Mã quyết định:

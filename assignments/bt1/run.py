@@ -1,10 +1,44 @@
-"""BT1 entry point; the recognition pipeline has not been implemented yet."""
+"""Command-line entry point for the BT1 FFT baseline."""
 
-from pipeline import STATUS, TASK_ID
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Sequence
+
+from pipeline import BT1PipelineError, run_bt1
 
 
-def main() -> int:
-    print(f"{TASK_ID}: scaffold ready; pipeline status={STATUS}")
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project-root", default=".")
+    parser.add_argument("--config", default="assignments/bt1/config.yaml")
+    parser.add_argument("--output-root", default="results/bt1")
+    parser.add_argument("--run-id", default=None)
+    parser.add_argument(
+        "--n-fft",
+        action="append",
+        type=int,
+        choices=(512, 1024, 2048),
+        help="repeat to run selected required sizes; default runs all three",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        output = run_bt1(
+            Path(args.project_root),
+            args.config,
+            output_root=args.output_root,
+            run_id=args.run_id,
+            n_ffts=args.n_fft,
+        )
+    except (BT1PipelineError, FileExistsError, ValueError) as exc:
+        print(f"BT1 failed: {type(exc).__name__}: {exc}")
+        return 2
+    print(f"BT1 completed: {output}")
     return 0
 
 
