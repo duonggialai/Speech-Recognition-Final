@@ -2,7 +2,7 @@
 
 ## Trạng thái tổng quan
 
-- Ngày cập nhật: 02/12/2026.
+- Ngày cập nhật: 03/12/2026.
 - Stage hiện tại: **Stage 1 - Foundation**.
 - Kết quả: **Hoàn thành Stage 1**.
 - Stage 2: **Chưa bắt đầu**.
@@ -14,7 +14,7 @@
 
 ### Repository và công cụ
 
-- Workspace `D:\XLTN\THICK` chưa phải Git repository.
+- Repository Git đã được khởi tạo, commit Stage 1 đã đồng bộ với `origin/main` trước đợt tái cấu trúc này.
 - Đã triển khai loader/manifest, group split, audio, endpoint, framing, FFT, MFCC/delta, cache, Euclidean, metrics/export/plots và CLI audit.
 - Git 2.45.1.windows.1 khả dụng.
 - PowerShell 7.6.9, Windows 64-bit, 12 logical processors được quan sát.
@@ -33,7 +33,7 @@
 
 - Đã audit 210 WAV bằng standard library và hash SHA-256.
 - Thư mục vật lý: 28 speaker/140 file train và 14 speaker/70 file test.
-- Split chính thức cho BT1-BT3: 21 speaker/105 file train và 21 speaker/105 file test qua `configs/vowel_split.csv`.
+- Theo cập nhật chính thức của giảng viên ngày 03/12/2026, split BT1-BT3 là 28 speaker/140 file train và 14 speaker/70 file test qua `configs/vowel_split.csv`.
 - Tất cả file mono PCM 16-bit, 16 kHz, đọc được và đủ nhãn.
 - Không có speaker/hash overlap, file im lặng hoặc clipping số nguyên trực tiếp.
 - Dataset BT4 và `TextLabels` chưa có.
@@ -91,10 +91,10 @@ Không file dữ liệu hoặc tài liệu nguồn nào bị sửa.
 
 ## Kiểm thử và bằng chứng Stage 1
 
-- `python -m pytest -q` -> **16 passed**.
+- `python -m pytest -q` sau khi tách vùng làm việc và cập nhật split -> **17 passed**.
 - Coverage foundation -> **85%** tổng thể.
 - `tools/stage1_smoke.py` -> **210 processed, 0 failed**.
-- Mỗi cặp split/nhãn xử lý đủ 21 file.
+- Mỗi nguyên âm xử lý đủ 28 file train và 14 file test.
 - MFCC trên vùng 1/3 giữa có từ 2 đến 12 frame; chuỗi ngắn được delta xử lý xác định, không crash.
 - CLI audit xuất `dataset_manifest.csv`, `summary.json`, `environment.json` tại `results/stage1/audit/`.
 - Package wheel `speechlab==0.1.0` và lệnh `speechlab.exe` được tạo thành công.
@@ -104,7 +104,7 @@ Không file dữ liệu hoặc tài liệu nguồn nào bị sửa.
 
 - [x] Windows CPython 3.11 và `.venv` hoạt động.
 - [x] Dependency cài/import được và có lock file.
-- [x] Manifest dùng virtual split đúng 105/105, không leak speaker.
+- [x] Manifest dùng split chính thức đúng 140/70, không leak speaker.
 - [x] Audio loader xử lý mono/stereo/resample và lỗi đầu vào.
 - [x] Endpoint có trạng thái/lý do, không fallback âm thầm.
 - [x] Framing, Hamming và vùng 1/3 giữa có test.
@@ -128,7 +128,7 @@ Không file dữ liệu hoặc tài liệu nguồn nào bị sửa.
 
 ## Điều kiện vào Stage 2
 
-1. Dùng foundation/config Stage 1 và không thay split 21/21.
+1. Dùng foundation/config Stage 1 và không thay split chính thức 28 train/14 test.
 2. BT1 phải chạy đủ full FFT 512/1024/2048 và hai tầng trung bình.
 3. Chỉ tạo kết quả từ run thật; lưu prediction/metric/plot theo `run_id`.
 4. Không dùng test để điều chỉnh endpoint hoặc normalization.
@@ -136,3 +136,18 @@ Không file dữ liệu hoặc tài liệu nguồn nào bị sửa.
 ## Đề xuất phạm vi Stage 2
 
 Chỉ triển khai BT1: tạo prototype hai tầng, chạy `N_FFT=512/1024/2048`, xuất prediction đầy đủ, accuracy, năm prototype và confusion matrix theo đề. Dừng trước BT2.
+
+## Tái cấu trúc làm việc nhóm ngày 03/12/2026
+
+- Đã tạo vùng độc lập `src/speechlab/tasks/bt1/` đến `bt4/`.
+- Đã tạo vùng orchestration, test và tài liệu riêng cho từng bài dưới `experiments/`, `tests/tasks/` và `docs/tasks/`.
+- Đã thêm `docs/TEAM_WORKFLOW.md` quy định branch và quyền sở hữu đường dẫn.
+- Đã thêm `tools/check_task_scope.py` và GitHub Action để chặn Pull Request bài tập sửa foundation hoặc vùng bài khác.
+- Foundation và dataset vẫn dùng chung; thành viên BT1-BT3 đọc cùng `configs/vowel_split.csv`.
+- Chưa triển khai thuật toán của Stage 2 hoặc các bài tiếp theo trong đợt tái cấu trúc này.
+
+### Bằng chứng kiểm thử sau tái cấu trúc
+
+- `python -m pytest -q` -> **17 passed in 11.54s**.
+- CLI audit -> train **140 file/28 speaker**, test **70 file/14 speaker**, tất cả `failed=0`.
+- `tools/stage1_smoke.py` -> **210 processed, 0 failed**; mỗi nhãn có 28 train và 14 test.

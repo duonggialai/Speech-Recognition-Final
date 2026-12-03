@@ -7,10 +7,10 @@ Dự án hướng tới bốn bài nhận dạng tiếng nói không phụ thu�
 - Đề Word và tám PDF tham khảo đã được kiểm kê.
 - Dataset nguyên âm đã được audit chỉ-đọc.
 - Chưa có dataset BT4, `TextLabels`, test BT4, mẫu báo cáo, nội dung post Teams, video hướng dẫn hoặc slide/code HMM mẫu riêng.
-- Workspace chưa phải Git repository.
+- Repository Git đã được khởi tạo và đồng bộ với `origin/main`.
 - Windows CPython 3.11.9 và `.venv` đã được thiết lập; dependency được khóa trong `requirements-lock.txt`.
-- Split chính thức đã được cấu hình 21/21 theo đề bằng `configs/vowel_split.csv`; WAV vẫn giữ nguyên trong các thư mục vật lý 28/14.
-- Skeleton package, cấu hình BT1-BT4 và cây output đã được tạo; các module chưa có implementation.
+- Theo cập nhật chính thức ngày 03/12/2026, split là 28 speaker/140 WAV train và 14 speaker/70 WAV test; `configs/vowel_split.csv` phản ánh đúng hai thư mục vật lý.
+- Foundation Stage 1 đã được triển khai; vùng code riêng BT1-BT4 đã được tách để các thành viên làm song song.
 
 Chi tiết xem `docs/PROJECT_STATUS.md` và `docs/DATASET_AUDIT.md`.
 
@@ -24,7 +24,7 @@ Dataset_vowels/
 Tai lieu tham khao/          # 8 PDF
 K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx
 configs/                    # common.yaml, bt1.yaml ... bt4.yaml
-src/speechlab/              # package skeleton, chưa có thuật toán
+src/speechlab/              # foundation dùng chung và vùng tasks/bt1..bt4
 tests/                      # unit/integration tests Stage 1
 experiments/                # orchestration từ Stage 2
 data/raw/words/             # vị trí dự kiến dataset BT4
@@ -47,7 +47,7 @@ Các đường dẫn dữ liệu phải được cấu hình tương đối vớ
 6. Stage 5: BT4.
 7. Stage 6: tối ưu có đối chứng, báo cáo và slide.
 
-Không bắt đầu Stage 2 trước khi đọc `AGENTS.md` và `docs/PROJECT_STATUS.md`.
+Không bắt đầu Stage 2 trước khi đọc `AGENTS.md`, `docs/PROJECT_STATUS.md` và `docs/TEAM_WORKFLOW.md`.
 
 Có thể chạy lại audit chỉ-đọc bằng Python standard library:
 
@@ -75,7 +75,7 @@ py -3.11 -m venv .venv
 
 - Dùng nguyên foundation/config đã kiểm thử; không thay split hoặc tune trên test.
 - BT1 phải triển khai hai tầng trung bình và đủ `N_FFT=512/1024/2048`.
-- Chạy smoke test trước, sau đó mới chạy đủ 105 train/105 test.
+- Chạy smoke test trước, sau đó mới chạy đủ 140 train/70 test.
 - Khởi tạo Git khi người dùng muốn theo dõi lịch sử; chưa commit/push tự động.
 
 ## Bảo vệ dữ liệu

@@ -1,19 +1,19 @@
 # Dataset Audit - Stage 0
 
-Ngày audit: 02/12/2026. Phạm vi: `Dataset_vowels/` trong project root. Audit chỉ đọc; không file nào được đổi tên, di chuyển hoặc sửa nội dung.
+Ngày audit: 02/12/2026; cập nhật split: 03/12/2026. Phạm vi: `Dataset_vowels/` trong project root. Audit chỉ đọc; không file nào được đổi tên, di chuyển hoặc sửa nội dung.
 
 ## Kết luận chính
 
-Dataset có tổng cộng 42 speaker và 210 WAV, đúng tổng số người/file trong đề nhưng phân bố thư mục vật lý là 28/140 train và 14/70 test. Theo chỉ đạo của người dùng ngày 02/12/2026, dự án dùng virtual split 21 speaker/105 file cho mỗi phía đúng yêu cầu đề; WAV không bị di chuyển.
+Dataset có tổng cộng 42 speaker và 210 WAV. Theo cập nhật chính thức của giảng viên do người dùng cung cấp ngày 03/12/2026, split đúng là 28 speaker/140 WAV train và 14 speaker/70 WAV test. Split này trùng với hai thư mục vật lý; WAV không bị di chuyển.
 
 ## Thống kê split
 
 | Thuộc tính | `NguyenAmHuanLuyen-16k` | `NguyenAmKiemThu-16k` |
 |---|---:|---:|
 | Speaker thực tế | 28 | 14 |
-| Speaker theo đề | 21 | 21 |
+| Speaker theo cập nhật chính thức | 28 | 14 |
 | WAV thực tế | 140 | 70 |
-| WAV theo đề | 105 | 105 |
+| WAV theo cập nhật chính thức | 140 | 70 |
 | Nhãn | a, e, i, o, u | a, e, i, o, u |
 | Số file mỗi nhãn | 28 | 14 |
 | Sample rate | 16.000 Hz cho 140/140 file | 16.000 Hz cho 70/70 file |
@@ -45,15 +45,14 @@ Kiểm tra clipping ở đây chỉ phát hiện mẫu chạm biên số nguyên
 
 Các số thứ tự 13, 26 và 31 không xuất hiện. Không kết luận đây là dữ liệu thiếu chỉ dựa vào số thứ tự; cần nguồn chính thức để xác nhận.
 
-## Virtual split chính thức cho BT1-BT3
+## Split chính thức cho BT1-BT3
 
 File cấu hình: `configs/vowel_split.csv`.
 
-- **Train, 21 speaker:** các mã từ `01MDA` đến `22MHL`, không có mã 13.
-- **Test, 21 speaker:** `23MTL`, `24FTL`, `25MLM`, `27MCM`, `28MVN`, `29MHN`, `30FTN` và 14 speaker `32MTP` đến `45MDV`.
-- Mỗi split có đúng 21 file cho từng nhãn và tổng 105 WAV.
-- Bảy speaker `23MTL`, `24FTL`, `25MLM`, `27MCM`, `28MVN`, `29MHN`, `30FTN` vẫn nằm trong thư mục vật lý huấn luyện nhưng được gán `official_split=test` trong manifest.
-- Pipeline không được dùng tên thư mục vật lý để quyết định split.
+- **Train, 28 speaker:** toàn bộ speaker trong `NguyenAmHuanLuyen-16k`, tổng 140 WAV và 28 file cho mỗi nguyên âm.
+- **Test, 14 speaker:** toàn bộ speaker trong `NguyenAmKiemThu-16k`, tổng 70 WAV và 14 file cho mỗi nguyên âm.
+- Bảy speaker `23MTL`, `24FTL`, `25MLM`, `27MCM`, `28MVN`, `29MHN`, `30FTN` thuộc train theo cập nhật chính thức.
+- Pipeline vẫn phải đọc `configs/vowel_split.csv` làm hợp đồng dữ liệu chung; không tự tạo split trong từng bài.
 
 ## Kiểm tra rò rỉ dữ liệu
 
@@ -85,7 +84,7 @@ Stage 5 bị chặn cho đến khi dataset BT4 được cung cấp local. Stage 
 2. Dùng `configs/vowel_split.csv` làm nguồn split chính thức cho BT1-BT3.
 3. Parser lấy `speaker_id` từ tên thư mục cha và `label` từ `Path.stem.lower()`.
 4. Mỗi sample dùng ID duy nhất theo `official_split/speaker_id/label`, không dùng riêng `a.wav`.
-5. Loader phải xác minh đường dẫn tồn tại, sample ID duy nhất, train/test không trùng speaker và mỗi split đủ 105 file.
+5. Loader phải xác minh đường dẫn tồn tại, sample ID duy nhất, train/test không trùng speaker, train đủ 140 file và test đủ 70 file.
 6. Nếu giảng viên cung cấp manifest khác, thay cấu hình có ghi nguồn và audit lại; không sửa dữ liệu gốc.
 
 ## Phương pháp audit

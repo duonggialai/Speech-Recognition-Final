@@ -12,19 +12,14 @@ data:
     split_mode: manifest_override
     labels: [a, e, i, o, u]
     expected_sample_rate: 16000
-    # Official requirement from the exam document.
-    expected_speakers_per_split: 21
-    expected_files_per_split: 105
-    # Measured on 2026-12-02; do not silently resplit.
-    observed_train_speakers: 28
-    observed_train_files: 140
-    observed_test_speakers: 14
-    observed_test_files: 70
-    configured_train_speakers: 21
-    configured_train_files: 105
-    configured_test_speakers: 21
-    configured_test_files: 105
-    split_status: resolved_follow_exam_requirement
+    # Official instructor update supplied on 2026-12-03.
+    expected_speakers_by_split:
+      train: 28
+      test: 14
+    expected_files_by_split:
+      train: 140
+      test: 70
+    split_status: official_physical_split_28_train_14_test
   words:
     train_dir: data/raw/words/train
     test_dir: null

@@ -25,8 +25,8 @@ def _audit(args: argparse.Namespace) -> int:
     rows = load_vowel_manifest(
         project_root,
         vowels["split_manifest"],
-        expected_files_per_split=int(vowels["expected_files_per_split"]),
-        expected_speakers_per_split=int(vowels["expected_speakers_per_split"]),
+        expected_files_by_split=vowels["expected_files_by_split"],
+        expected_speakers_by_split=vowels["expected_speakers_by_split"],
     )
     summary = manifest_summary(rows)
     if args.output:

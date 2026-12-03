@@ -1,0 +1,28 @@
+name: Task scope
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Enforce task ownership
+        shell: bash
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$HEAD_BRANCH" in
+            feature/bt1-*) task=bt1 ;;
+            feature/bt2-*) task=bt2 ;;
+            feature/bt3-*) task=bt3 ;;
+            feature/bt4-*) task=bt4 ;;
+            *) echo "Integration branch: task scope check skipped"; exit 0 ;;
+          esac
+          python tools/check_task_scope.py --task "$task" --base "$BASE_SHA" --head "$HEAD_SHA" --committed-only

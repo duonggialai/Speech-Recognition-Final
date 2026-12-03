@@ -29,7 +29,12 @@ src/speechlab/
 │   ├── metrics.py
 │   ├── exports.py
 │   └── plots.py
-└── cli.py
+├── tasks/
+│   ├── bt1/              # vùng riêng BT1
+│   ├── bt2/              # vùng riêng BT2
+│   ├── bt3/              # vùng riêng BT3
+│   └── bt4/              # vùng riêng BT4
+└── cli.py                # người tích hợp quản lý
 ```
 
 Stage 1 đã triển khai package foundation và kiểm thử. Stage 2 sẽ dùng các module này để chạy BT1, không sao chép lại logic.
@@ -186,7 +191,7 @@ Môi trường hiện tại đạt: Windows CPython 3.11.9 trong `.venv`; depend
 
 | ID | Quyết định | Trạng thái | Cách đóng |
 |---|---|---|---|
-| D-01 | Split 28/14 hay 21/21 | RESOLVED | Dùng virtual split 21/21 theo đề qua `configs/vowel_split.csv`; giữ nguyên WAV |
+| D-01 | Split 28/14 hay 21/21 | RESOLVED | Theo cập nhật chính thức 03/12/2026, dùng 28 train/14 test qua `configs/vowel_split.csv`; giữ nguyên WAV |
 | D-02 | Thuật toán/ngưỡng endpoint | BASELINE LOCKED | STE; threshold `max(5*median edge noise, 0.05*peak)`, gap 30 ms, min speech 80 ms, padding 20 ms; smoke 210/210 |
 | D-03 | Full FFT hay one-sided spectrum | BASELINE LOCKED | Full magnitude FFT đúng `N_FFT` chiều để bám đề; vẫn ghi rõ tính đối xứng trong báo cáo |
 | D-04 | MFCC C0 hay energy | BASELINE LOCKED | Stage 1 dùng 13 hệ số có C0, không thay C0 bằng log-energy; config cho phép đổi nếu code GV yêu cầu |

@@ -7,7 +7,7 @@ import hashlib
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 import pandas as pd
 import soundfile as sf
@@ -60,12 +60,12 @@ def load_vowel_manifest(
     project_root: str | Path,
     split_manifest: str | Path = "configs/vowel_split.csv",
     *,
-    expected_files_per_split: int = 105,
-    expected_speakers_per_split: int = 21,
+    expected_files_by_split: Mapping[str, int] | None = None,
+    expected_speakers_by_split: Mapping[str, int] | None = None,
     compute_hash: bool = True,
     strict: bool = True,
 ) -> list[ManifestRow]:
-    """Load the virtual 21/21 split and enrich it with measured WAV metadata."""
+    """Load the official split and enrich it with measured WAV metadata."""
 
     root = Path(project_root).resolve()
     manifest_path = Path(split_manifest)
@@ -140,8 +140,8 @@ def load_vowel_manifest(
 
     validate_vowel_manifest(
         rows,
-        expected_files_per_split=expected_files_per_split,
-        expected_speakers_per_split=expected_speakers_per_split,
+        expected_files_by_split=expected_files_by_split,
+        expected_speakers_by_split=expected_speakers_by_split,
         strict=strict,
     )
     return rows
@@ -150,10 +150,23 @@ def load_vowel_manifest(
 def validate_vowel_manifest(
     rows: Sequence[ManifestRow],
     *,
-    expected_files_per_split: int = 105,
-    expected_speakers_per_split: int = 21,
+    expected_files_by_split: Mapping[str, int] | None = None,
+    expected_speakers_by_split: Mapping[str, int] | None = None,
     strict: bool = True,
 ) -> None:
+    expected_files = dict(expected_files_by_split or {"train": 140, "test": 70})
+    expected_speakers = dict(
+        expected_speakers_by_split or {"train": 28, "test": 14}
+    )
+    if set(expected_files) != {"train", "test"}:
+        raise ManifestValidationError(
+            "expected_files_by_split must contain exactly train and test"
+        )
+    if set(expected_speakers) != {"train", "test"}:
+        raise ManifestValidationError(
+            "expected_speakers_by_split must contain exactly train and test"
+        )
+
     errors: list[str] = []
     sample_ids = [row.sample_id for row in rows]
     paths = [row.path for row in rows]
@@ -171,17 +184,23 @@ def validate_vowel_manifest(
         subset = [row for row in rows if row.split == split]
         speakers = {row.speaker_id for row in subset}
         speakers_by_split[split] = speakers
-        if len(subset) != expected_files_per_split:
+        expected_split_files = int(expected_files[split])
+        expected_split_speakers = int(expected_speakers[split])
+        if len(subset) != expected_split_files:
             errors.append(
-                f"{split} has {len(subset)} files; expected {expected_files_per_split}"
+                f"{split} has {len(subset)} files; expected {expected_split_files}"
             )
-        if len(speakers) != expected_speakers_per_split:
+        if len(speakers) != expected_split_speakers:
             errors.append(
                 f"{split} has {len(speakers)} speakers; "
-                f"expected {expected_speakers_per_split}"
+                f"expected {expected_split_speakers}"
             )
         counts = Counter(row.label for row in subset)
-        expected_per_label = expected_files_per_split // len(VOWEL_LABELS)
+        if expected_split_files % len(VOWEL_LABELS):
+            errors.append(
+                f"{split} expected file count is not divisible by label count"
+            )
+        expected_per_label = expected_split_files // len(VOWEL_LABELS)
         if counts != Counter({label: expected_per_label for label in VOWEL_LABELS}):
             errors.append(f"{split} label counts are invalid: {dict(counts)}")
 

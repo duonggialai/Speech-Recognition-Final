@@ -7,20 +7,20 @@ from speechlab.data.splits import make_group_folds
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_real_vowel_manifest_is_exactly_21_by_21() -> None:
+def test_real_vowel_manifest_matches_official_28_by_14_split() -> None:
     rows = load_vowel_manifest(PROJECT_ROOT, compute_hash=False)
     summary = manifest_summary(rows)
     assert summary["total"] == 210
     assert summary["train"] == {
-        "files": 105,
-        "speakers": 21,
-        "labels": {"a": 21, "e": 21, "i": 21, "o": 21, "u": 21},
+        "files": 140,
+        "speakers": 28,
+        "labels": {"a": 28, "e": 28, "i": 28, "o": 28, "u": 28},
         "failed": 0,
     }
     assert summary["test"] == {
-        "files": 105,
-        "speakers": 21,
-        "labels": {"a": 21, "e": 21, "i": 21, "o": 21, "u": 21},
+        "files": 70,
+        "speakers": 14,
+        "labels": {"a": 14, "e": 14, "i": 14, "o": 14, "u": 14},
         "failed": 0,
     }
     assert not ({row.speaker_id for row in rows if row.split == "train"} & {
@@ -44,4 +44,4 @@ def test_group_folds_never_leak_a_speaker() -> None:
         assert train_labels == {"a", "e", "i", "o", "u"}
         assert validation_labels == {"a", "e", "i", "o", "u"}
         seen_validation.update(fold.validation_speakers)
-    assert len(seen_validation) == 21
+    assert len(seen_validation) == 28

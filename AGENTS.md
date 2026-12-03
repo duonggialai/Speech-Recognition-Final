@@ -26,4 +26,11 @@ Repository này triển khai bốn bài thực hành nhận dạng tiếng nói 
 
 ## Quy tắc split nguyên âm đã chốt
 
-Thư mục vật lý có 28 speaker train và 14 speaker test, nhưng mọi pipeline BT1-BT3 phải dùng `configs/vowel_split.csv` để tạo split chính thức 21/21 theo đề. Không suy ra split từ tên thư mục train/test và không di chuyển WAV.
+Theo cập nhật chính thức của giảng viên ngày 03/12/2026, BT1-BT3 dùng 28 speaker/140 WAV train và 14 speaker/70 WAV test. Mọi pipeline phải đọc `configs/vowel_split.csv`; manifest này phản ánh đúng hai thư mục vật lý. Không tự chia lại và không di chuyển WAV.
+
+## Phạm vi làm việc theo bài
+
+- Thành viên BTX chỉ sửa `configs/btX.yaml`, `src/speechlab/tasks/btX/`, `experiments/btX/`, `tests/tasks/btX/` và `docs/tasks/btX/`.
+- `src/speechlab/data/`, `preprocessing/`, `features/`, `evaluation/`, `configs/common.yaml` và `configs/vowel_split.csv` là foundation dùng chung; chỉ người tích hợp sửa sau khi cả nhóm thống nhất.
+- Không sửa trực tiếp `src/speechlab/cli.py`, `README.md`, dependency hoặc tài liệu trạng thái trên branch bài tập.
+- Chạy `python tools/check_task_scope.py --task btX --base origin/main` trước khi tạo Pull Request.

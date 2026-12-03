@@ -1,6 +1,6 @@
 # Requirements Matrix - bốn bài nhận dạng tiếng nói
 
-Ngày audit: 02/12/2026. Nguồn ưu tiên là đề Word tại project root. Các lựa chọn không xuất hiện trong đề được đánh dấu là đề xuất hoặc chưa chốt.
+Ngày audit: 02/12/2026; cập nhật split: 03/12/2026. Nguồn ưu tiên là đề Word và cập nhật chính thức sau đó của giảng viên. Khi hai nguồn khác nhau, cập nhật mới hơn được áp dụng. Các lựa chọn không xuất hiện trong nguồn chính thức được đánh dấu là đề xuất hoặc chưa chốt.
 
 ## Yêu cầu chung
 
@@ -18,7 +18,7 @@ Ngày audit: 02/12/2026. Nguồn ưu tiên là đề Word tại project root. C�
 | ID | Yêu cầu bắt buộc | Nguồn | Bằng chứng nghiệm thu dự kiến | Trạng thái Stage 0 |
 |---|---|---|---|---|
 | BT1-01 | Nhận dạng `/a,e,i,o,u/` không phụ thuộc người nói | Đề, trang 2 | Prediction cho từng file có true/predicted/correct | Đã xác minh |
-| BT1-02 | Theo đề: train 21 người/105 file và test 21 người/105 file | Đề, trang 2 | Manifest và thống kê đúng split | Đã cấu hình virtual split 21/21 trong `configs/vowel_split.csv` |
+| BT1-02 | Train 28 người/140 file và test 14 người/70 file | Cập nhật chính thức của giảng viên ngày 03/12/2026, thay cho mô tả 21/21 ở đề trang 2 | Manifest và thống kê đúng split | Đã cập nhật `configs/vowel_split.csv` theo hai thư mục vật lý |
 | BT1-03 | Phân đoạn nguyên âm và khoảng lặng theo Chapter 6 | Đề, trang 2 | Biên endpoint và hình waveform kiểm tra được | Phương pháp/ngưỡng cụ thể chưa chốt |
 | BT1-04 | Chia đoạn nguyên âm thành ba phần bằng nhau, dùng phần giữa | Đề, trang 2 | Chỉ số sample/frame vùng ổn định trong manifest/debug plot | Đã xác minh |
 | BT1-05 | Trích vector FFT từng frame với `N_FFT` 512, 1024, 2048; số chiều được mô tả bằng `N_FFT` | Đề, trang 2 | Test shape và config ba giá trị | Quy ước full FFT/rFFT cần chốt; baseline đề xuất full magnitude FFT |
@@ -30,9 +30,9 @@ Ngày audit: 02/12/2026. Nguồn ưu tiên là đề Word tại project root. C�
 
 | ID | Yêu cầu bắt buộc | Nguồn | Bằng chứng nghiệm thu dự kiến | Trạng thái Stage 0 |
 |---|---|---|---|---|
-| BT2-01 | Dùng cùng bài toán/dataset nguyên âm và endpoint/vùng 1/3 giữa như BT1 | Đề, trang 3-4 | Manifest dùng chung, feature config riêng | Dùng virtual split 21/21 đã chốt |
+| BT2-01 | Dùng cùng bài toán/dataset nguyên âm và endpoint/vùng 1/3 giữa như BT1 | Đề, trang 3-4 và cập nhật split 03/12/2026 | Manifest dùng chung, feature config riêng | Dùng split chính thức 28/14 |
 | BT2-02 | MFCC cố định 13 chiều, dùng Voicebox hoặc librosa | Đề, trang 3 | Test shape `(T,13)` và config đầy đủ | Quy ước C0/năng lượng chưa chốt |
-| BT2-03 | Baseline: trung bình frame theo file, trung bình 21 người theo nguyên âm, Euclidean nhỏ nhất | Đề, trang 3 | Năm prototype, prediction và score | Đã xác minh |
+| BT2-03 | Baseline: trung bình frame theo file, trung bình toàn bộ 28 người train theo nguyên âm, Euclidean nhỏ nhất | Đề, trang 3 và cập nhật split 03/12/2026 | Năm prototype, prediction và score | Đã cập nhật số người train |
 | BT2-04 | K-means riêng cho từng nguyên âm trên tất cả vector frame ổn định; K=2,3,4,5 | Đề, trang 4 | Mỗi K có `5*K` centroid; seed/n_init được lưu | Đã xác minh |
 | BT2-05 | Test vector trung bình được so với `5*K` centroid; nhóm tự cài phần quyết định khoảng cách nhỏ nhất | Đề, trang 4 | Score và prediction khớp argmin | Đã xác minh |
 | BT2-06 | Xuất năm vector MFCC, accuracy theo K, confusion matrix của K tốt nhất và highlight | Đề, trang 3-4 | PNG/CSV/JSON và prediction từng file | Đã xác minh yêu cầu |

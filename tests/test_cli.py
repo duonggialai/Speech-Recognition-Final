@@ -23,8 +23,8 @@ def test_audit_cli_exports_reproducibility_artifacts(
     )
     assert exit_code == 0
     printed = json.loads(capsys.readouterr().out)
-    assert printed["train"]["files"] == 105
-    assert printed["test"]["files"] == 105
+    assert printed["train"]["files"] == 140
+    assert printed["test"]["files"] == 70
     assert (tmp_path / "dataset_manifest.csv").is_file()
     assert (tmp_path / "environment.json").is_file()
     assert (tmp_path / "summary.json").is_file()
