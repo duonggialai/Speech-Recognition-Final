@@ -41,6 +41,6 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "assignments"]
 pythonpath = ["src", "."]
 addopts = "-ra"

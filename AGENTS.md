@@ -30,7 +30,7 @@ Theo cập nhật chính thức của giảng viên ngày 03/12/2026, BT1-BT3 d�
 
 ## Phạm vi làm việc theo bài
 
-- Thành viên BTX chỉ sửa `configs/btX.yaml`, `src/speechlab/tasks/btX/`, `experiments/btX/`, `tests/tasks/btX/` và `docs/tasks/btX/`.
+- Thành viên BTX chỉ sửa `assignments/btX/`; cấu hình, code, test và ghi chép của bài đều nằm trong đó.
 - `src/speechlab/data/`, `preprocessing/`, `features/`, `evaluation/`, `configs/common.yaml` và `configs/vowel_split.csv` là foundation dùng chung; chỉ người tích hợp sửa sau khi cả nhóm thống nhất.
 - Không sửa trực tiếp `src/speechlab/cli.py`, `README.md`, dependency hoặc tài liệu trạng thái trên branch bài tập.
 - Chạy `python tools/check_task_scope.py --task btX --base origin/main` trước khi tạo Pull Request.

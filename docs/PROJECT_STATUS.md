@@ -50,7 +50,7 @@
 - `docs/PROJECT_STATUS.md`
 - `tools/audit_vowels.py` - audit chỉ-đọc, không cần package ngoài
 - `pyproject.toml`, `requirements.txt`
-- `configs/common.yaml`, `configs/bt1.yaml` ... `configs/bt4.yaml`
+- `configs/common.yaml`, `configs/vowel_split.csv` và `assignments/bt1..bt4/config.yaml`
 - `src/speechlab/` và các subpackage rỗng
 - `data/`, `documents/`, `experiments/`, `checkpoints/`, `results/`, `reports/`, `tests/`, `app/`
 
@@ -139,8 +139,8 @@ Chỉ triển khai BT1: tạo prototype hai tầng, chạy `N_FFT=512/1024/2048`
 
 ## Tái cấu trúc làm việc nhóm ngày 03/12/2026
 
-- Đã tạo vùng độc lập `src/speechlab/tasks/bt1/` đến `bt4/`.
-- Đã tạo vùng orchestration, test và tài liệu riêng cho từng bài dưới `experiments/`, `tests/tasks/` và `docs/tasks/`.
+- Đã đơn giản hóa mỗi bài về một prefix duy nhất `assignments/bt1/` đến `assignments/bt4/`.
+- BT1 có sẵn scaffold, test area và nhật ký `WORKLOG/ERRORS/DECISIONS`; BT2-BT4 chỉ giữ README/config cho đến khi bắt đầu.
 - Đã thêm `docs/TEAM_WORKFLOW.md` quy định branch và quyền sở hữu đường dẫn.
 - Đã thêm `tools/check_task_scope.py` và GitHub Action để chặn Pull Request bài tập sửa foundation hoặc vùng bài khác.
 - Foundation và dataset vẫn dùng chung; thành viên BT1-BT3 đọc cùng `configs/vowel_split.csv`.
@@ -148,6 +148,8 @@ Chỉ triển khai BT1: tạo prototype hai tầng, chạy `N_FFT=512/1024/2048`
 
 ### Bằng chứng kiểm thử sau tái cấu trúc
 
-- `python -m pytest -q` -> **17 passed in 11.54s**.
+- `python -m pytest -q` sau layout đơn giản -> **17 passed in 14.68s**.
 - CLI audit -> train **140 file/28 speaker**, test **70 file/14 speaker**, tất cả `failed=0`.
 - `tools/stage1_smoke.py` -> **210 processed, 0 failed**; mỗi nhãn có 28 train và 14 test.
+- `python assignments/bt1/run.py` -> scaffold BT1 chạy được và báo rõ `pipeline status=not_started`.
+- Bốn file `assignments/btX/config.yaml` đều kế thừa được `configs/common.yaml` và trả đúng `task`.

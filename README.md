@@ -23,10 +23,10 @@ Dataset_vowels/
 
 Tai lieu tham khao/          # 8 PDF
 K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx
-configs/                    # common.yaml, bt1.yaml ... bt4.yaml
-src/speechlab/              # foundation dùng chung và vùng tasks/bt1..bt4
+assignments/bt1..bt4/       # toàn bộ phần riêng của từng bài
+configs/                    # common.yaml và vowel_split.csv dùng chung
+src/speechlab/              # chỉ chứa foundation dùng chung
 tests/                      # unit/integration tests Stage 1
-experiments/                # orchestration từ Stage 2
 data/raw/words/             # vị trí dự kiến dataset BT4
 checkpoints/                # model bundle sinh từ run thật
 results/bt1..bt4/           # artifact theo run_id
@@ -76,7 +76,7 @@ py -3.11 -m venv .venv
 - Dùng nguyên foundation/config đã kiểm thử; không thay split hoặc tune trên test.
 - BT1 phải triển khai hai tầng trung bình và đủ `N_FFT=512/1024/2048`.
 - Chạy smoke test trước, sau đó mới chạy đủ 140 train/70 test.
-- Khởi tạo Git khi người dùng muốn theo dõi lịch sử; chưa commit/push tự động.
+- Mọi code, test và ghi chép BT1 phải nằm trong `assignments/bt1/`.
 
 ## Bảo vệ dữ liệu
 

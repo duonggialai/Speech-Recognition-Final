@@ -12,7 +12,9 @@ def test_deep_merge_does_not_drop_nested_values() -> None:
 
 
 def test_task_config_inherits_common_config() -> None:
-    config = load_config(PROJECT_ROOT / "configs/bt1.yaml", project_root=PROJECT_ROOT)
+    config = load_config(
+        PROJECT_ROOT / "assignments/bt1/config.yaml", project_root=PROJECT_ROOT
+    )
     assert config["task"] == "bt1"
     assert config["data"]["vowels"]["split_manifest"] == "configs/vowel_split.csv"
     assert config["framing"]["frame_length_ms"] == 25.0

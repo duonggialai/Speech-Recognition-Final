@@ -16,13 +16,7 @@ def allowed_paths(task: str) -> tuple[str, ...]:
 
     if task not in TASKS:
         raise ValueError(f"unknown task: {task}")
-    return (
-        f"configs/{task}.yaml",
-        f"src/speechlab/tasks/{task}/",
-        f"experiments/{task}/",
-        f"tests/tasks/{task}/",
-        f"docs/tasks/{task}/",
-    )
+    return (f"assignments/{task}/",)
 
 
 def normalize_path(path: str) -> str:

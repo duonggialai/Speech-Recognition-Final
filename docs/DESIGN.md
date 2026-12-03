@@ -4,9 +4,15 @@
 
 Xây một pipeline Python dùng chung cho bốn bài, tái lập được, không rò rỉ test và có thể chạy BT4 offline tại buổi thi. Baseline đúng đề được hoàn thành trước mọi tối ưu hoặc giao diện.
 
-## Kiến trúc dự kiến
+## Kiến trúc hiện tại
 
 ```text
+assignments/
+├── bt1/                   # config, code, test và nhật ký BT1
+├── bt2/                   # vùng riêng BT2
+├── bt3/                   # vùng riêng BT3
+└── bt4/                   # vùng riêng BT4
+
 src/speechlab/
 ├── data/
 │   ├── manifest.py       # audit/parse dataset, sample_id, metadata
@@ -29,15 +35,10 @@ src/speechlab/
 │   ├── metrics.py
 │   ├── exports.py
 │   └── plots.py
-├── tasks/
-│   ├── bt1/              # vùng riêng BT1
-│   ├── bt2/              # vùng riêng BT2
-│   ├── bt3/              # vùng riêng BT3
-│   └── bt4/              # vùng riêng BT4
 └── cli.py                # người tích hợp quản lý
 ```
 
-Stage 1 đã triển khai package foundation và kiểm thử. Stage 2 sẽ dùng các module này để chạy BT1, không sao chép lại logic.
+Stage 1 đã triển khai package foundation và kiểm thử. Mỗi thành viên chỉ sửa một prefix `assignments/btX/` và import foundation dùng chung; không sao chép lại logic hoặc dataset.
 
 ## Hợp đồng dữ liệu
 
