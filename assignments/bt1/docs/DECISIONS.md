@@ -18,7 +18,7 @@
 
 - Quyết định: ưu tiên `N_FFT` nhỏ hơn khi accuracy bằng nhau.
 - Lý do: chọn cấu hình đơn giản hơn, đồng thời khai báo quy tắc trước khi diễn giải kết quả.
-- Bằng chứng: run `20261203_223614` cho 80% ở cả 512/1024/2048; FFT512 được chọn để xuất confusion matrix tốt nhất.
+- Bằng chứng: run `baseline_v1` cho 80% ở cả 512/1024/2048; FFT512 được chọn để xuất confusion matrix tốt nhất.
 - Trạng thái: ACCEPTED.
 
 ## BT1-D004 - Lưu full FFT và giải thích tính đối xứng
@@ -37,3 +37,13 @@
 - Lý do:
 - Bằng chứng/run liên quan:
 - Trạng thái:
+
+## BT1-D005 - L2 được chọn bằng train-only validation
+
+- Giả thuyết: loại bỏ scale tổng của vector phổ sẽ giảm ảnh hưởng âm lượng người nói.
+- So sánh: `none` và `l2` với cùng FFT512, cùng 5 fold speaker trên 28 người train.
+- Validation mean: 69.07% (`none`) so với 86.53% (`l2`).
+- Test sau khi khóa lựa chọn: 80.00% lên 87.14%.
+- Trade-off: tổng thể tăng 5 file đúng nhưng `/i/` giảm 2 file; `/u/` tăng 3 file.
+- Cấu hình mặc định: chưa đổi, vẫn `none` để bảo toàn baseline và yêu cầu người dùng quyết định chính thức.
+- Trạng thái: VALIDATED_CANDIDATE.

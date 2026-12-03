@@ -17,7 +17,7 @@ Không có file audio hoặc lần fit/predict nào thất bại trong baseline 
 
 ### BT1-E002 - Lệnh PowerShell hậu kiểm có pipeline rỗng
 
-- Thời gian: 03/12/2026, sau baseline run `20261203_223614`.
+- Thời gian: 03/12/2026, sau baseline run hiện được đặt tên `baseline_v1`.
 - Lệnh gây lỗi: nối trực tiếp `foreach (...) { ... } | Format-Table` trong câu lệnh một dòng.
 - Kỳ vọng: in số prediction/failed/correct của ba cấu hình.
 - Kết quả thực tế: `ParserError: An empty pipe element is not allowed`.

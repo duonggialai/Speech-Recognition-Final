@@ -7,7 +7,8 @@ Phạm vi riêng của thành viên BT1. Mọi code, test, lệnh chạy và ghi
 - Scaffold: hoàn thành.
 - Baseline BT1: đã triển khai và chạy đủ FFT 512/1024/2048.
 - Dataset: dùng chung manifest 28 speaker/140 WAV train và 14 speaker/70 WAV test.
-- Baseline run kiểm chứng: `20261203_223614`, accuracy 56/70 = 80%, không có file lỗi.
+- Baseline run kiểm chứng: `baseline_v1`, accuracy 56/70 = 80%, không có file lỗi.
+- L2 candidate run: `l2_v1`, accuracy 61/70 = 87.14%; lựa chọn được chứng minh trước bằng train-only GroupKFold.
 
 ## Cấu trúc
 
@@ -41,6 +42,31 @@ Chạy test BT1:
 .\.venv\Scripts\python.exe -m pytest assignments\bt1\tests -q
 ```
 
+So sánh normalization chỉ bằng 5-fold validation trên train:
+
+```powershell
+.\.venv\Scripts\python.exe assignments\bt1\validation.py --n-fft 512
+```
+
+Chạy thí nghiệm L2 riêng, không thay đổi cấu hình baseline mặc định:
+
+```powershell
+.\.venv\Scripts\python.exe assignments\bt1\run.py --normalization l2
+```
+
 Mỗi run được lưu tại `results/bt1/<run_id>/` với config, environment, manifest, prediction, 5 khoảng cách cho mỗi file, metrics, prototype và confusion matrix. File test lỗi vẫn nằm trong prediction và được tính là sai.
 
+Tất cả kết quả BT1 phải nằm trong một cây duy nhất:
+
+```text
+results/bt1/
+├── baseline_v1/
+├── l2_v1/
+├── validation_l2_comparison_512/
+└── reproducibility_512/
+```
+
+Không tạo `results/bt1_validation` hoặc thư mục BT1 nào khác ngang hàng với `results/bt1`.
+
 Kết quả baseline đã chọn lọc nằm trong `docs/BASELINE_RESULTS.md` và `docs/assets/`.
+Kết quả thử L2 nằm trong `docs/L2_EXPERIMENT.md`; config mặc định vẫn là `normalization: none` để không ghi đè baseline.

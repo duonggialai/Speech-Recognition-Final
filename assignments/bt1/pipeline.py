@@ -6,6 +6,7 @@ import csv
 import json
 import shutil
 from collections import Counter, defaultdict
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -117,11 +118,24 @@ def mean_frame_spectra(spectra: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(values.mean(axis=0), dtype=np.float32)
 
 
+def l2_normalize(vector: np.ndarray, *, eps: float = 1e-12) -> np.ndarray:
+    """Scale one finite feature vector to unit Euclidean norm."""
+
+    values = np.asarray(vector, dtype=np.float64)
+    if values.ndim != 1 or values.size == 0 or not np.isfinite(values).all():
+        raise ValueError(f"expected one finite non-empty vector, got {values.shape}")
+    norm = float(np.linalg.norm(values))
+    if norm <= eps:
+        raise ValueError("cannot L2-normalize a zero or near-zero vector")
+    return np.ascontiguousarray(values / norm, dtype=np.float32)
+
+
 def fit_prototypes(
     vectors_by_label: Mapping[str, Sequence[np.ndarray]],
     labels: Sequence[str] = LABELS,
     *,
     expected_per_label: int | None = None,
+    normalization: str = "none",
 ) -> np.ndarray:
     """Average equal-weight file vectors per vowel (second averaging level)."""
 
@@ -155,7 +169,12 @@ def fit_prototypes(
                 vector_size = int(vector.size)
             elif vector.size != vector_size:
                 raise ValueError("file vectors do not share one FFT dimension")
-        prototypes.append(np.mean(np.stack(vectors), axis=0))
+        prototype = np.mean(np.stack(vectors), axis=0)
+        if normalization == "l2":
+            prototype = l2_normalize(prototype)
+        elif normalization != "none":
+            raise ValueError(f"unsupported normalization: {normalization}")
+        prototypes.append(prototype)
     return np.ascontiguousarray(np.stack(prototypes), dtype=np.float32)
 
 
@@ -177,6 +196,7 @@ def extract_file_vector(
     target_sample_rate: int = 16000,
     endpoint_config: EndpointConfig | None = None,
     framing_config: FramingConfig | None = None,
+    normalization: str = "none",
 ) -> FileFFTVector:
     """Extract one equal-weight FFT vector from the stable third of one WAV."""
 
@@ -199,6 +219,10 @@ def extract_file_vector(
     )
     spectra = extract_fft(frames, n_fft)
     vector = mean_frame_spectra(spectra)
+    if normalization == "l2":
+        vector = l2_normalize(vector)
+    elif normalization != "none":
+        raise ValueError(f"unsupported normalization: {normalization}")
     return FileFFTVector(
         sample_id=row.sample_id,
         path=row.path,
@@ -290,6 +314,7 @@ def _extract_rows(
     target_rate = int(config["audio"]["target_sample_rate"])
     endpoint_config = _endpoint_config(config)
     framing_config = _framing_config(config)
+    normalization = str(config["features"]["normalization"])
     features: list[FileFFTVector] = []
     failures: list[FailureRow] = []
     for row in rows:
@@ -302,6 +327,7 @@ def _extract_rows(
                     target_sample_rate=target_rate,
                     endpoint_config=endpoint_config,
                     framing_config=framing_config,
+                    normalization=normalization,
                 )
             )
         except Exception as exc:
@@ -443,6 +469,7 @@ def _run_fft(
         vectors_by_label,
         labels,
         expected_per_label=expected_per_label,
+        normalization=str(config["features"]["normalization"]),
     )
     sample_rate = int(config["audio"]["target_sample_rate"])
     _write_prototypes(output_dir, prototypes, labels, sample_rate)
@@ -459,6 +486,7 @@ def _run_fft(
                 target_sample_rate=sample_rate,
                 endpoint_config=endpoint_config,
                 framing_config=framing_config,
+                normalization=str(config["features"]["normalization"]),
             )
             predicted, distances = predict_vector(feature.vector, prototypes, labels)
             predictions.append(
@@ -583,12 +611,14 @@ def _run_summary(
     results: Sequence[FFTResult],
     best: FFTResult,
     dataset_summary: Mapping[str, object],
+    normalization: str,
 ) -> None:
     lines = [
         "# BT1 baseline run",
         "",
         "- Status: PASS",
         f"- Dataset: train={dataset_summary['train']}, test={dataset_summary['test']}",
+        f"- Vector normalization: {normalization}",
         "- Failed-file policy: failed test files count as incorrect",
         "- Model selection note: best N_FFT is reported only because the exam explicitly requires comparison of all three required FFT sizes.",
         "",
@@ -636,6 +666,7 @@ def run_bt1(
     output_root: str | Path = "results/bt1",
     run_id: str | None = None,
     n_ffts: Sequence[int] | None = None,
+    normalization: str | None = None,
 ) -> Path:
     """Run the complete required BT1 baseline and export reproducible artifacts."""
 
@@ -643,7 +674,13 @@ def run_bt1(
     config_file = Path(config_path)
     if not config_file.is_absolute():
         config_file = root / config_file
-    config = load_config(config_file, project_root=root)
+    config = deepcopy(load_config(config_file, project_root=root))
+    selected_normalization = normalization or str(config["features"]["normalization"])
+    if selected_normalization not in {"none", "l2"}:
+        raise BT1PipelineError(
+            f"normalization must be 'none' or 'l2', got {selected_normalization!r}"
+        )
+    config["features"]["normalization"] = selected_normalization
     configured_n_ffts = tuple(int(value) for value in config["features"]["n_fft"])
     selected_n_ffts = tuple(int(value) for value in (n_ffts or configured_n_ffts))
     if not selected_n_ffts or len(selected_n_ffts) != len(set(selected_n_ffts)):
@@ -671,6 +708,7 @@ def run_bt1(
         "run_id": resolved_run_id,
         "selected_n_fft": list(selected_n_ffts),
         "failed_test_policy": "failed files count as incorrect",
+        "normalization": selected_normalization,
     }
     (run_dir / "config.yaml").write_text(
         yaml.safe_dump(run_config, allow_unicode=True, sort_keys=False),
@@ -691,6 +729,7 @@ def run_bt1(
     _write_json(run_dir / "dataset_summary.json", dataset_summary)
 
     log(f"BT1 run_id={resolved_run_id}")
+    log(f"normalization={selected_normalization}")
     log(f"dataset train={dataset_summary['train']} test={dataset_summary['test']}")
     results: list[FFTResult] = []
     try:
@@ -747,9 +786,16 @@ def run_bt1(
             "status": "PASS",
             "best_n_fft": best.n_fft,
             "best_accuracy": best.metrics.accuracy,
+            "normalization": selected_normalization,
             "results": accuracy_rows,
         },
     )
-    _run_summary(run_dir, results, best, dataset_summary)
+    _run_summary(
+        run_dir,
+        results,
+        best,
+        dataset_summary,
+        selected_normalization,
+    )
     log(f"PASS: best N_FFT={best.n_fft}, accuracy={best.metrics.accuracy:.6f}")
     return run_dir

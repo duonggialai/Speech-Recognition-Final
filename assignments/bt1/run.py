@@ -16,6 +16,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", default="results/bt1")
     parser.add_argument("--run-id", default=None)
     parser.add_argument(
+        "--normalization",
+        choices=("none", "l2"),
+        default=None,
+        help="override the config for a controlled experiment",
+    )
+    parser.add_argument(
         "--n-fft",
         action="append",
         type=int,
@@ -34,6 +40,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_root=args.output_root,
             run_id=args.run_id,
             n_ffts=args.n_fft,
+            normalization=args.normalization,
         )
     except (BT1PipelineError, FileExistsError, ValueError) as exc:
         print(f"BT1 failed: {type(exc).__name__}: {exc}")

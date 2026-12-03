@@ -7,6 +7,7 @@ from assignments.bt1.pipeline import (
     LABELS,
     extract_file_vector,
     fit_prototypes,
+    l2_normalize,
     mean_frame_spectra,
     predict_vector,
 )
@@ -45,6 +46,26 @@ def test_fit_prototypes_requires_the_official_count() -> None:
     vectors = {label: [np.ones(2, dtype=np.float32)] for label in LABELS}
     with pytest.raises(ValueError, match="expected 28"):
         fit_prototypes(vectors, expected_per_label=28)
+
+
+def test_l2_normalize_removes_scale_but_preserves_direction() -> None:
+    first = l2_normalize(np.array([3.0, 4.0], dtype=np.float32))
+    second = l2_normalize(np.array([6.0, 8.0], dtype=np.float32))
+    np.testing.assert_allclose(first, [0.6, 0.8], rtol=1e-6)
+    np.testing.assert_allclose(second, first, rtol=1e-6)
+    assert np.linalg.norm(first) == pytest.approx(1.0)
+
+
+def test_l2_normalizes_each_class_prototype() -> None:
+    vectors = {
+        label: [
+            np.array([3.0, 4.0], dtype=np.float32),
+            np.array([6.0, 8.0], dtype=np.float32),
+        ]
+        for label in LABELS
+    }
+    prototypes = fit_prototypes(vectors, expected_per_label=2, normalization="l2")
+    np.testing.assert_allclose(np.linalg.norm(prototypes, axis=1), np.ones(5))
 
 
 def test_predict_vector_uses_smallest_euclidean_distance() -> None:
