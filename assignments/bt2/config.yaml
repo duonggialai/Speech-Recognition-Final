@@ -10,21 +10,30 @@ features:
   n_mfcc: 13
   n_fft: 512
   n_mels: 40
+  fmin: 0.0
+  fmax: 8000.0
   include_c0: true
   replace_c0_with_log_energy: false
   status: baseline_stage1_c0_included
 
 model:
-  baseline: two_level_mean_prototype
+  type: two_level_mean_prototype
+  distance: euclidean
+  decision: minimum_distance
+
+advanced:
+  status: implemented
   clustering: kmeans_per_label_on_train_frames
   k: [2, 3, 4, 5]
   n_init: 20
-  seed: 42
-  distance: euclidean
-  decision: nearest_centroid
+  algorithm: lloyd
+  seed_source: project.seed
+  fit_data: all_stable_mfcc_frames_per_label
+  test_vector: mean_stable_mfcc_frames
+  reporting_best_k_tie_break: smallest_k
 
 evaluation:
   label_order: [a, e, i, o, u]
-  include_k1_baseline: true
-  select_confusion_from_k: [2, 3, 4, 5]
   export_predictions: true
+  export_prototypes: true
+  export_all_centroid_distances: true
