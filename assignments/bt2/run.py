@@ -1,4 +1,4 @@
-"""Command-line entry point for the basic BT2 MFCC baseline."""
+"""Command-line entry point for BT2 baseline and advanced K-means."""
 
 from __future__ import annotations
 
@@ -15,6 +15,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", default="assignments/bt2/config.yaml")
     parser.add_argument("--output-root", default="results/bt2")
     parser.add_argument("--run-id", default=None)
+    parser.add_argument(
+        "--mode",
+        choices=("baseline", "advanced"),
+        default="baseline",
+        help="Run only the mean-prototype baseline or the complete K=2..5 stage.",
+    )
     return parser
 
 
@@ -26,6 +32,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.config,
             output_root=args.output_root,
             run_id=args.run_id,
+            mode=args.mode,
         )
     except (BT2PipelineError, FileExistsError, ValueError) as exc:
         print(f"BT2 failed: {type(exc).__name__}: {exc}")

@@ -24,6 +24,17 @@
 - Baseline chính thức: `results/bt2/baseline_v1`, 56/70 = 80.00%, failed=0.
 - Không áp dụng normalization, clustering hoặc cải tiến đặc trưng.
 
+## 04/12/2026 - BT2-B nâng cao K-means K=2,3,4,5
+
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt2\run.py --project-root . --mode advanced --run-id advanced_kmeans_v1`.
+- K-means chạy riêng cho từng nguyên âm trên toàn bộ frame MFCC thuộc vùng ổn định của 28 speaker train.
+- Seed=42, `n_init=20`, thuật toán Lloyd; seed thực tế theo nhãn là `42 + label_index` và được lưu trong config model.
+- Mỗi test vector được so với đúng `5*K` centroid; CSV khoảng cách có lần lượt 10/15/20/25 cột.
+- K=2: 65/70 = 92.86%; K=3: 61/70 = 87.14%; K=4: 63/70 = 90.00%; K=5: 61/70 = 87.14%.
+- K=2 cao nhất, dùng để xuất ma trận nhầm lẫn theo yêu cầu; đây chỉ là lựa chọn hình báo cáo từ bốn K cố định của đề, không dùng để chỉnh endpoint/MFCC/seed.
+- K=2 nhận dạng đúng theo lớp: `/a/` 12, `/e/` 13, `/i/` 13, `/o/` 13, `/u/` 14; failed=0.
+- Đã xuất bảng ảnh dự đoán Đúng/Sai cho từng nguyên âm và highlight `/u/` đúng nhiều nhất, `/a/` có tổng số lỗi nhiều nhất.
+
 ## Mẫu lần làm việc tiếp theo
 
 - Thời gian:

@@ -29,5 +29,26 @@
 - Bối cảnh: đề đầy đủ đặt K-means K=2,3,4,5 trong mục “Phần nâng cao”.
 - Quyết định: không để code hoặc kết quả K-means trong baseline hiện tại.
 - Baseline được chốt ở năm prototype MFCC trung bình và năm khoảng cách Euclidean.
-- K-means chỉ được triển khai lại sau khi baseline được review/commit và người dùng bắt đầu stage nâng cao.
-- Trạng thái: DEFERRED_TO_ADVANCED_STAGE.
+- K-means chỉ được triển khai sau khi baseline được review/commit và người dùng bắt đầu stage nâng cao.
+- Phần nâng cao đã được triển khai trong run `advanced_kmeans_v1`; baseline vẫn giữ độc lập.
+- Trạng thái: IMPLEMENTED_IN_ADVANCED_STAGE.
+
+## BT2-D006 - K-means fit trên toàn bộ frame train ổn định
+
+- Quyết định: với mỗi nguyên âm, nối tất cả vector frame MFCC 13 chiều của 28 file train rồi fit K-means riêng cho K=2,3,4,5.
+- Không fit trên 28 vector trung bình file vì đề nâng cao yêu cầu dùng tất cả frame trong vùng ổn định.
+- Không normalization, không dùng test để fit centroid hoặc chỉnh seed.
+- Trạng thái: ACCEPTED.
+
+## BT2-D007 - K tốt nhất chỉ dùng cho đầu ra báo cáo
+
+- Bốn K là danh sách cố định từ đề, không phải search tự do.
+- Đề yêu cầu ma trận nhầm lẫn của K có accuracy tổng hợp cao nhất, nên test được dùng để chọn hình cần báo cáo, không dùng để thay đổi pipeline hoặc retrain.
+- Nếu hòa accuracy, chọn K nhỏ hơn; quy tắc được khai báo trước trong config.
+- Trạng thái: ACCEPTED_FOR_REQUIRED_REPORTING.
+
+## BT2-D008 - Lưu đầy đủ bằng chứng 5*K khoảng cách
+
+- Mỗi thư mục `k_X/` có `all_centroid_distances.csv` với đúng 5*K cột khoảng cách cho mỗi file test.
+- `predictions.csv` lưu nhãn thật, nhãn dự đoán, centroid thắng, khoảng cách nhỏ nhất theo từng nhãn và `Đúng/Sai`.
+- Trạng thái: ACCEPTED.
