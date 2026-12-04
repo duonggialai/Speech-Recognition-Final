@@ -73,6 +73,31 @@
 - Kết quả lưu tại `results/bt1/validation_log_l2_512/` và `results/bt1/log_l2_v1/`.
 - Cấu hình mặc định vẫn là baseline `linear + none`; candidate tốt nhất phải được gọi rõ bằng hai tùy chọn CLI.
 
+## 04/12/2026 - Thử nghiệm pre-emphasis
+
+- Giả thuyết: pre-emphasis giảm ảnh hưởng phổ thấp và làm nổi vùng formant cao, có thể giảm nhầm `/i/ -> /u/`.
+- Thay đổi: thêm hàm `pre_emphasize`, cấu hình/CLI `--pre-emphasis`; mặc định `0.0` để giữ nguyên mọi run cũ.
+- Vị trí áp dụng: sau endpoint và lấy 1/3 giữa, trước framing/Hamming/FFT; do đó endpoint không thay đổi.
+- Test sau triển khai: `30 passed in 11.55s`.
+- Validation cùng FFT512, `log1p + L2`: alpha 0.95 và 0.97 đều đạt mean 87.73%, std 4.18%, min 83.33%, max 93.33%.
+- Mốc không pre-emphasis: mean 92.00%, std 4.69%.
+- Chạy lại alpha 0 bằng code mới tái lập đúng 92.00%, xác nhận backward compatibility.
+- Theo lớp: `/i/` giữ nguyên 26/28; `/o/` tăng 1 nhưng `/a/` giảm 2, `/e/` giảm 4 và `/u/` giảm 1.
+- Quyết định: pre-emphasis không thắng validation, không chạy test chính thức; candidate tốt nhất vẫn là `log1p + L2`, alpha 0.
+- Kết quả: ba run `validation_preemphasis_000/095/097_log_l2_512` dưới `results/bt1/`.
+
+## 04/12/2026 - Thử nghiệm frequency smoothing
+
+- Giả thuyết: moving average theo tần số làm giảm nhạy với vị trí harmonic và giúp mô tả bao phổ `/i/` tốt hơn.
+- Thay đổi: thêm `smooth_frequency_bins` và CLI/config `--frequency-smoothing-bins`; mặc định 1 giữ nguyên pipeline cũ.
+- Validation FFT512, pre-emphasis 0, `log1p + L2`: 1/3/5 bin đều đạt mean 92.00%; 5 bin có std thấp hơn 3.30% so với 4.69%.
+- Tổng prediction validation và kết quả từng nhãn không đổi; 5 bin chỉ hoán đổi hai mẫu `/i/` giữa các fold.
+- Theo tie-break, 5 bin được chạy test đủ FFT512/1024/2048.
+- Test: FFT512 62/70 = 88.57%; FFT1024 và 2048 cùng 63/70 = 90.00%; failed=0.
+- Smoothing không sửa mẫu `/i/`; ở FFT512 làm `test/35MMQ/e` đổi từ đúng `/e/` thành `/u/`.
+- Quyết định: smoothing cố định 3/5 bin không tạo cải thiện accuracy; giữ candidate đơn giản `log1p + L2`, smoothing 1.
+- Kết quả nằm trong `results/bt1/validation_smoothing_1/3/5_log_l2_512/` và `results/bt1/smoothing5_log_l2_v1/`.
+
 ## Mẫu ghi lần làm việc tiếp theo
 
 - Thời gian:

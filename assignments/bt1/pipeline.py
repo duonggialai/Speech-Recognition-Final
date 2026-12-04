@@ -135,6 +135,44 @@ def transform_magnitude(spectra: np.ndarray, method: str = "linear") -> np.ndarr
     raise ValueError(f"unsupported magnitude transform: {method}")
 
 
+def pre_emphasize(waveform: np.ndarray, coefficient: float = 0.0) -> np.ndarray:
+    """Apply first-order pre-emphasis while preserving the first sample."""
+
+    values = np.asarray(waveform, dtype=np.float32)
+    if values.ndim != 1 or values.size == 0 or not np.isfinite(values).all():
+        raise ValueError(f"expected one finite non-empty waveform, got {values.shape}")
+    if not 0.0 <= coefficient < 1.0:
+        raise ValueError("pre-emphasis coefficient must satisfy 0 <= value < 1")
+    if coefficient == 0.0:
+        return np.ascontiguousarray(values)
+    emphasized = np.empty_like(values)
+    emphasized[0] = values[0]
+    emphasized[1:] = values[1:] - coefficient * values[:-1]
+    return np.ascontiguousarray(emphasized)
+
+
+def smooth_frequency_bins(spectra: np.ndarray, bins: int = 1) -> np.ndarray:
+    """Circular moving-average smoothing along the full-FFT frequency axis."""
+
+    values = np.asarray(spectra, dtype=np.float32)
+    if values.ndim != 2 or values.shape[0] == 0 or values.shape[1] == 0:
+        raise ValueError(f"expected non-empty 2-D spectra, got {values.shape}")
+    if not np.isfinite(values).all():
+        raise ValueError("spectra contain NaN or Inf")
+    if bins < 1 or bins % 2 == 0 or bins > values.shape[1]:
+        raise ValueError(
+            "frequency smoothing bins must be an odd value between 1 and N_FFT"
+        )
+    if bins == 1:
+        return np.ascontiguousarray(values)
+    radius = bins // 2
+    smoothed = np.zeros_like(values)
+    for offset in range(-radius, radius + 1):
+        smoothed += np.roll(values, shift=offset, axis=1)
+    smoothed /= float(bins)
+    return np.ascontiguousarray(smoothed)
+
+
 def l2_normalize(vector: np.ndarray, *, eps: float = 1e-12) -> np.ndarray:
     """Scale one finite feature vector to unit Euclidean norm."""
 
@@ -213,7 +251,9 @@ def extract_file_vector(
     target_sample_rate: int = 16000,
     endpoint_config: EndpointConfig | None = None,
     framing_config: FramingConfig | None = None,
+    pre_emphasis: float = 0.0,
     magnitude_transform: str = "linear",
+    frequency_smoothing_bins: int = 1,
     normalization: str = "none",
 ) -> FileFFTVector:
     """Extract one equal-weight FFT vector from the stable third of one WAV."""
@@ -230,6 +270,7 @@ def extract_file_vector(
 
     stable_start, stable_end = middle_third(endpoint.start_sample, endpoint.end_sample)
     segment = audio.waveform[stable_start:stable_end]
+    segment = pre_emphasize(segment, pre_emphasis)
     frames = frame_signal(
         segment,
         audio.sample_rate,
@@ -237,6 +278,7 @@ def extract_file_vector(
     )
     spectra = extract_fft(frames, n_fft)
     spectra = transform_magnitude(spectra, magnitude_transform)
+    spectra = smooth_frequency_bins(spectra, frequency_smoothing_bins)
     vector = mean_frame_spectra(spectra)
     if normalization == "l2":
         vector = l2_normalize(vector)
@@ -333,7 +375,9 @@ def _extract_rows(
     target_rate = int(config["audio"]["target_sample_rate"])
     endpoint_config = _endpoint_config(config)
     framing_config = _framing_config(config)
+    pre_emphasis = float(config["features"].get("pre_emphasis", 0.0))
     magnitude_transform = str(config["features"].get("magnitude_transform", "linear"))
+    smoothing_bins = int(config["features"].get("frequency_smoothing_bins", 1))
     normalization = str(config["features"]["normalization"])
     features: list[FileFFTVector] = []
     failures: list[FailureRow] = []
@@ -347,7 +391,9 @@ def _extract_rows(
                     target_sample_rate=target_rate,
                     endpoint_config=endpoint_config,
                     framing_config=framing_config,
+                    pre_emphasis=pre_emphasis,
                     magnitude_transform=magnitude_transform,
+                    frequency_smoothing_bins=smoothing_bins,
                     normalization=normalization,
                 )
             )
@@ -507,8 +553,12 @@ def _run_fft(
                 target_sample_rate=sample_rate,
                 endpoint_config=endpoint_config,
                 framing_config=framing_config,
+                pre_emphasis=float(config["features"].get("pre_emphasis", 0.0)),
                 magnitude_transform=str(
                     config["features"].get("magnitude_transform", "linear")
+                ),
+                frequency_smoothing_bins=int(
+                    config["features"].get("frequency_smoothing_bins", 1)
                 ),
                 normalization=str(config["features"]["normalization"]),
             )
@@ -635,7 +685,9 @@ def _run_summary(
     results: Sequence[FFTResult],
     best: FFTResult,
     dataset_summary: Mapping[str, object],
+    pre_emphasis: float,
     magnitude_transform: str,
+    frequency_smoothing_bins: int,
     normalization: str,
 ) -> None:
     lines = [
@@ -643,7 +695,9 @@ def _run_summary(
         "",
         "- Status: PASS",
         f"- Dataset: train={dataset_summary['train']}, test={dataset_summary['test']}",
+        f"- Pre-emphasis: {pre_emphasis}",
         f"- Magnitude transform: {magnitude_transform}",
+        f"- Frequency smoothing bins: {frequency_smoothing_bins}",
         f"- Vector normalization: {normalization}",
         "- Failed-file policy: failed test files count as incorrect",
         "- Model selection note: best N_FFT is reported only because the exam explicitly requires comparison of all three required FFT sizes.",
@@ -692,7 +746,9 @@ def run_bt1(
     output_root: str | Path = "results/bt1",
     run_id: str | None = None,
     n_ffts: Sequence[int] | None = None,
+    pre_emphasis: float | None = None,
     magnitude_transform: str | None = None,
+    frequency_smoothing_bins: int | None = None,
     normalization: str | None = None,
 ) -> Path:
     """Run the complete required BT1 baseline and export reproducible artifacts."""
@@ -702,6 +758,14 @@ def run_bt1(
     if not config_file.is_absolute():
         config_file = root / config_file
     config = deepcopy(load_config(config_file, project_root=root))
+    selected_pre_emphasis = (
+        float(config["features"].get("pre_emphasis", 0.0))
+        if pre_emphasis is None
+        else float(pre_emphasis)
+    )
+    if not 0.0 <= selected_pre_emphasis < 1.0:
+        raise BT1PipelineError("pre_emphasis must satisfy 0 <= value < 1")
+    config["features"]["pre_emphasis"] = selected_pre_emphasis
     selected_transform = magnitude_transform or str(
         config["features"].get("magnitude_transform", "linear")
     )
@@ -711,6 +775,16 @@ def run_bt1(
             f"got {selected_transform!r}"
         )
     config["features"]["magnitude_transform"] = selected_transform
+    selected_smoothing_bins = (
+        int(config["features"].get("frequency_smoothing_bins", 1))
+        if frequency_smoothing_bins is None
+        else int(frequency_smoothing_bins)
+    )
+    if selected_smoothing_bins < 1 or selected_smoothing_bins % 2 == 0:
+        raise BT1PipelineError(
+            "frequency_smoothing_bins must be a positive odd integer"
+        )
+    config["features"]["frequency_smoothing_bins"] = selected_smoothing_bins
     selected_normalization = normalization or str(config["features"]["normalization"])
     if selected_normalization not in {"none", "l2"}:
         raise BT1PipelineError(
@@ -744,7 +818,9 @@ def run_bt1(
         "run_id": resolved_run_id,
         "selected_n_fft": list(selected_n_ffts),
         "failed_test_policy": "failed files count as incorrect",
+        "pre_emphasis": selected_pre_emphasis,
         "magnitude_transform": selected_transform,
+        "frequency_smoothing_bins": selected_smoothing_bins,
         "normalization": selected_normalization,
     }
     (run_dir / "config.yaml").write_text(
@@ -766,7 +842,9 @@ def run_bt1(
     _write_json(run_dir / "dataset_summary.json", dataset_summary)
 
     log(f"BT1 run_id={resolved_run_id}")
+    log(f"pre_emphasis={selected_pre_emphasis}")
     log(f"magnitude_transform={selected_transform}")
+    log(f"frequency_smoothing_bins={selected_smoothing_bins}")
     log(f"normalization={selected_normalization}")
     log(f"dataset train={dataset_summary['train']} test={dataset_summary['test']}")
     results: list[FFTResult] = []
@@ -824,7 +902,9 @@ def run_bt1(
             "status": "PASS",
             "best_n_fft": best.n_fft,
             "best_accuracy": best.metrics.accuracy,
+            "pre_emphasis": selected_pre_emphasis,
             "magnitude_transform": selected_transform,
+            "frequency_smoothing_bins": selected_smoothing_bins,
             "normalization": selected_normalization,
             "results": accuracy_rows,
         },
@@ -834,7 +914,9 @@ def run_bt1(
         results,
         best,
         dataset_summary,
+        selected_pre_emphasis,
         selected_transform,
+        selected_smoothing_bins,
         selected_normalization,
     )
     log(f"PASS: best N_FFT={best.n_fft}, accuracy={best.metrics.accuracy:.6f}")

@@ -16,10 +16,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", default="results/bt1")
     parser.add_argument("--run-id", default=None)
     parser.add_argument(
+        "--pre-emphasis",
+        type=float,
+        default=None,
+        help="coefficient in [0, 1); applied after selecting the stable third",
+    )
+    parser.add_argument(
         "--magnitude-transform",
         choices=("linear", "log1p"),
         default=None,
         help="override the FFT magnitude transform for a controlled experiment",
+    )
+    parser.add_argument(
+        "--frequency-smoothing-bins",
+        type=int,
+        default=None,
+        help="positive odd moving-average width; 1 disables smoothing",
     )
     parser.add_argument(
         "--normalization",
@@ -46,7 +58,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_root=args.output_root,
             run_id=args.run_id,
             n_ffts=args.n_fft,
+            pre_emphasis=args.pre_emphasis,
             magnitude_transform=args.magnitude_transform,
+            frequency_smoothing_bins=args.frequency_smoothing_bins,
             normalization=args.normalization,
         )
     except (BT1PipelineError, FileExistsError, ValueError) as exc:

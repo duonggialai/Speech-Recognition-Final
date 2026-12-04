@@ -31,7 +31,9 @@ from speechlab.evaluation.metrics import PredictionRecord, evaluate_predictions
 
 @dataclass(frozen=True)
 class FoldResult:
+    pre_emphasis: float
     magnitude_transform: str
+    frequency_smoothing_bins: int
     normalization: str
     n_fft: int
     fold: int
@@ -53,7 +55,9 @@ def compare_normalizations(
     output_root: str | Path = "results/bt1",
     run_id: str | None = None,
     n_fft: int = 512,
+    pre_emphasis: float = 0.0,
     magnitude_transform: str = "linear",
+    frequency_smoothing_bins: int = 1,
     normalizations: Sequence[str] = ("none", "l2"),
 ) -> Path:
     root = Path(project_root).resolve()
@@ -69,6 +73,12 @@ def compare_normalizations(
     if magnitude_transform not in {"linear", "log1p"}:
         raise BT1PipelineError(
             "magnitude_transform must be 'linear' or 'log1p'"
+        )
+    if not 0.0 <= pre_emphasis < 1.0:
+        raise BT1PipelineError("pre_emphasis must satisfy 0 <= value < 1")
+    if frequency_smoothing_bins < 1 or frequency_smoothing_bins % 2 == 0:
+        raise BT1PipelineError(
+            "frequency_smoothing_bins must be a positive odd integer"
         )
     if n_fft not in {int(value) for value in base_config["features"]["n_fft"]}:
         raise BT1PipelineError(f"N_FFT={n_fft} is not allowed by BT1 config")
@@ -97,10 +107,14 @@ def compare_normalizations(
     run_dir = output_base / resolved_run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     run_config = deepcopy(base_config)
+    run_config["features"]["pre_emphasis"] = pre_emphasis
     run_config["features"]["magnitude_transform"] = magnitude_transform
+    run_config["features"]["frequency_smoothing_bins"] = frequency_smoothing_bins
     run_config["run"] = {
         "run_id": resolved_run_id,
         "n_fft": n_fft,
+        "pre_emphasis": pre_emphasis,
+        "frequency_smoothing_bins": frequency_smoothing_bins,
         "normalizations": list(normalizations),
         "selection_data": "train-only GroupKFold by speaker_id",
         "validation_seed": int(validation_config["seed"]),
@@ -114,7 +128,9 @@ def compare_normalizations(
     shutil.copyfile(root / vowels["split_manifest"], run_dir / "split_manifest.csv")
     log_lines = [
         f"run_id={resolved_run_id}",
+        f"pre_emphasis={pre_emphasis}",
         f"magnitude_transform={magnitude_transform}",
+        f"frequency_smoothing_bins={frequency_smoothing_bins}",
         f"normalizations={','.join(normalizations)}",
         f"n_fft={n_fft}",
         f"validation_seed={validation_config['seed']}",
@@ -124,7 +140,9 @@ def compare_normalizations(
     prediction_rows: list[dict[str, object]] = []
     for normalization in normalizations:
         config = deepcopy(base_config)
+        config["features"]["pre_emphasis"] = pre_emphasis
         config["features"]["magnitude_transform"] = magnitude_transform
+        config["features"]["frequency_smoothing_bins"] = frequency_smoothing_bins
         config["features"]["normalization"] = normalization
         features, failures = _extract_rows(root, train_rows, n_fft, config)
         if failures:
@@ -165,7 +183,9 @@ def compare_normalizations(
                 )
                 prediction_rows.append(
                     {
+                        "pre_emphasis": pre_emphasis,
                         "magnitude_transform": magnitude_transform,
+                        "frequency_smoothing_bins": frequency_smoothing_bins,
                         "normalization": normalization,
                         "n_fft": n_fft,
                         "fold": fold.fold,
@@ -181,7 +201,9 @@ def compare_normalizations(
             metrics = evaluate_predictions(predictions, LABELS)
             fold_results.append(
                 FoldResult(
+                    pre_emphasis=pre_emphasis,
                     magnitude_transform=magnitude_transform,
+                    frequency_smoothing_bins=frequency_smoothing_bins,
                     normalization=normalization,
                     n_fft=n_fft,
                     fold=fold.fold,
@@ -207,7 +229,9 @@ def compare_normalizations(
         )
         summary_rows.append(
             {
+                "pre_emphasis": pre_emphasis,
                 "magnitude_transform": magnitude_transform,
+                "frequency_smoothing_bins": frequency_smoothing_bins,
                 "normalization": normalization,
                 "n_fft": n_fft,
                 "n_folds": int(values.size),
@@ -232,7 +256,9 @@ def compare_normalizations(
             "run_id": resolved_run_id,
             "selection_data": "train-only GroupKFold by speaker_id",
             "n_fft": n_fft,
+            "pre_emphasis": pre_emphasis,
             "magnitude_transform": magnitude_transform,
+            "frequency_smoothing_bins": frequency_smoothing_bins,
             "best_normalization": best["normalization"],
             "results": summary_rows,
         },
@@ -242,12 +268,14 @@ def compare_normalizations(
         "",
         "Selection uses only the 28 official train speakers with GroupKFold.",
         "",
-        "| Magnitude transform | Normalization | N_FFT | Mean accuracy | Std | Min | Max |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| Pre-emphasis | Magnitude transform | Smooth bins | Normalization | N_FFT | Mean accuracy | Std | Min | Max |",
+        "|---:|---|---:|---|---:|---:|---:|---:|---:|",
     ]
     for row in summary_rows:
         lines.append(
-            f"| {row['magnitude_transform']} | {row['normalization']} | "
+            f"| {float(row['pre_emphasis']):.2f} | "
+            f"{row['magnitude_transform']} | "
+            f"{row['frequency_smoothing_bins']} | {row['normalization']} | "
             f"{row['n_fft']} | "
             f"{float(row['mean_accuracy']):.6f} | "
             f"{float(row['std_accuracy']):.6f} | "
@@ -278,6 +306,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", default="results/bt1")
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--n-fft", type=int, choices=(512, 1024, 2048), default=512)
+    parser.add_argument("--pre-emphasis", type=float, default=0.0)
+    parser.add_argument("--frequency-smoothing-bins", type=int, default=1)
     parser.add_argument(
         "--magnitude-transform",
         choices=("linear", "log1p"),
@@ -301,7 +331,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_root=args.output_root,
             run_id=args.run_id,
             n_fft=args.n_fft,
+            pre_emphasis=args.pre_emphasis,
             magnitude_transform=args.magnitude_transform,
+            frequency_smoothing_bins=args.frequency_smoothing_bins,
             normalizations=args.normalization or ("none", "l2"),
         )
     except (BT1PipelineError, FileExistsError, ValueError) as exc:

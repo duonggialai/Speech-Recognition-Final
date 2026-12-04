@@ -65,3 +65,21 @@
 - Tie-break: ba FFT bằng nhau nên tiếp tục chọn FFT512 theo BT1-D003.
 - Cấu hình mặc định: vẫn giữ baseline để các kết quả cũ tái lập; candidate dùng CLI `--magnitude-transform log1p --normalization l2`.
 - Trạng thái: VALIDATED_CANDIDATE.
+
+## BT1-D008 - Không chọn pre-emphasis 0.95/0.97
+
+- Giả thuyết: nhấn tương đối vùng tần số cao có thể cải thiện phân biệt `/i/–/u/`.
+- So sánh train-only: alpha 0 đạt 92.00%; alpha 0.95 và 0.97 cùng đạt 87.73% mean accuracy.
+- Phân tích lớp: `/i/` không đổi 26/28, trong khi `/a/`, `/e/` và `/u/` giảm.
+- Quyết định: giữ khả năng cấu hình pre-emphasis để tái lập thí nghiệm nhưng mặc định bằng 0; không chạy các candidate thua validation trên test.
+- Bằng chứng: `docs/PREEMPHASIS_EXPERIMENT.md` và hai run validation tương ứng.
+- Trạng thái: REJECTED_AS_FINAL_CANDIDATE.
+
+## BT1-D009 - Không chọn smoothing cố định 3/5 bin
+
+- Giả thuyết: làm mượt harmonic sẽ giúp phân biệt `/i/–/u/`.
+- Validation: 1/3/5 bin cùng mean 92.00%; 5 bin giảm std từ 4.69% xuống 3.30% nhưng không tăng tổng số mẫu đúng hoặc recall `/i/`.
+- Test của 5 bin theo tie-break: FFT512 giảm một mẫu; FFT1024/2048 không đổi prediction và vẫn 90.00%.
+- Quyết định: không xem smoothing cố định theo số bin là cải tiến accuracy; giữ mặc định 1 bin và candidate hiện tại `log1p + L2`.
+- Bằng chứng: `docs/SPECTRAL_SMOOTHING_EXPERIMENT.md`.
+- Trạng thái: REJECTED_AS_FINAL_CANDIDATE.

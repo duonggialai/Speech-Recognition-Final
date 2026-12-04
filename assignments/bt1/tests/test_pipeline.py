@@ -9,7 +9,9 @@ from assignments.bt1.pipeline import (
     fit_prototypes,
     l2_normalize,
     mean_frame_spectra,
+    pre_emphasize,
     predict_vector,
+    smooth_frequency_bins,
     transform_magnitude,
 )
 from speechlab.data.manifest import load_vowel_manifest
@@ -47,6 +49,29 @@ def test_transform_magnitude_rejects_negative_or_unknown_input() -> None:
         transform_magnitude(np.array([[-1.0]], dtype=np.float32), "log1p")
     with pytest.raises(ValueError, match="unsupported"):
         transform_magnitude(np.ones((1, 2), dtype=np.float32), "sqrt")
+
+
+def test_pre_emphasize_applies_first_order_filter() -> None:
+    waveform = np.array([1.0, 2.0, 4.0], dtype=np.float32)
+    np.testing.assert_allclose(pre_emphasize(waveform, 0.5), [1.0, 1.5, 3.0])
+    np.testing.assert_array_equal(pre_emphasize(waveform, 0.0), waveform)
+
+
+def test_pre_emphasize_rejects_invalid_coefficient() -> None:
+    with pytest.raises(ValueError, match="0 <= value < 1"):
+        pre_emphasize(np.ones(3, dtype=np.float32), 1.0)
+
+
+def test_smooth_frequency_bins_uses_circular_full_fft_neighbors() -> None:
+    spectra = np.array([[3.0, 0.0, 0.0, 0.0, 0.0]], dtype=np.float32)
+    smoothed = smooth_frequency_bins(spectra, 3)
+    np.testing.assert_allclose(smoothed, [[1.0, 1.0, 0.0, 0.0, 1.0]])
+    np.testing.assert_array_equal(smooth_frequency_bins(spectra, 1), spectra)
+
+
+def test_smooth_frequency_bins_rejects_even_width() -> None:
+    with pytest.raises(ValueError, match="odd value"):
+        smooth_frequency_bins(np.ones((2, 8), dtype=np.float32), 4)
 
 
 def test_fit_prototypes_averages_file_vectors_not_pooled_frames() -> None:
