@@ -1,0 +1,10 @@
+seed: 42
+dataset_root: Dataset_vowels
+split_manifest: configs/vowel_split.csv
+expected_files: {train: 140, test: 70}
+# Fixed engineering warning thresholds; IQR fences below use train only.
+silence_rms: 0.001
+clipping_level: 0.99
+clipping_ratio: 0.001
+dc_offset: 0.05
+iqr_factor: 1.5
