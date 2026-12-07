@@ -1,0 +1,14 @@
+{
+  "correct": 172,
+  "total": 208,
+  "accuracy": 0.8269230769230769,
+  "errors": 0,
+  "protocol": "rehearsal_group_fold_1",
+  "heldout_speakers": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "predictions_matching_cv": 208
+}

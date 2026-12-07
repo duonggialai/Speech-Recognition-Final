@@ -48,6 +48,7 @@ Cài thư viện bằng `python -m pip install -r requirements-bt4.txt`. Noteboo
 | 08/12 | Kiểm tra đường chạy test từ model đã lưu, gồm trường hợp không đọc được WAV. | Dùng 6 WAV giữ lại theo speaker và 1 file hỏng tạo để kiểm tra. Xuất đủ 7 dòng, 1 lỗi và 5 mục Viterbi. |
 | 08/12 | Grid có 13/15 cấu hình đủ 5 fold. Cấu hình 4 state × 2 mix lỗi EM ở VC024 (Xóa), fold 1. Cấu hình 6 state × 3 mix lỗi ở VC046 (Chín), fold 3. Backend cảnh báo phép chia khi cập nhật Gaussian. | Giữ cả hai dòng lỗi trong CSV và loại khỏi phép chọn. Cấu hình 7 state × 2 mix đạt 837/1.040 (80,48%) ngoài fold. So với 7 state × 1 mix là 835/1.040 (80,29%). |
 | 08/12 | Retrain trên 20 người. Có 45/52 mô hình chạm giới hạn 20 vòng và 7/52 đạt dung sai. | Lưu đủ 52 đường EM và bundle. Viterbi tổng duyệt trên 5 mẫu validation. Chờ tập test chính thức. |
+| 08/12 | Chạy lại ô test trên toàn bộ fold 1 với model 7 state × 2 mix lưu từ 16 người train của fold. Giữ riêng E, J, O, T. | Đúng 172/208 (82,69%), sai 36, lỗi xử lý 0. Điểm và nhãn của 208 WAV khớp lần CV. Đã kiểm tra tổng ma trận 52×52 và 5 chuỗi Viterbi. Kết quả trong `results_bt4/kiem_thu_fold1_20261208/`. |
 
 Mẫu ghi run `ngày / hiện tượng + WAV / thay đổi + lý do / fold + seed / trước → sau / bảng hoặc hình / quyết định`.
 
