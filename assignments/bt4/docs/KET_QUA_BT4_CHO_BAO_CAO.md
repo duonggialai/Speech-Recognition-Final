@@ -1,0 +1,38 @@
+# BT4 — Số liệu và hình để ghép báo cáo
+
+**08/12/2026 · MFCC39 + GMM-HMM mức từ · 20 người × 52 từ**
+
+Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/12 dành 15 phút cho nhóm làm đủ bốn bài và quy định không có mục demo định kỳ. Yêu cầu chạy test của BT4 vẫn áp dụng khi giảng viên cấp dữ liệu đầu buổi. [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>)
+
+## Quy trình và kết quả
+
+| Bước | Nội dung | Hình có sẵn |
+| --- | --- | --- |
+| Dữ liệu và đặc trưng | Đủ 1.040 WAV PCM16 mono 16 kHz. Cắt hai biên bằng STE, giữ toàn chuỗi từ. Hamming 25 ms, hop 10 ms. MFCC39 gồm 13 tĩnh, 13 delta, 13 delta-delta. | [Waveform, STE, log-Mel và MFCC39 của A08](../results_bt4/bao_cao/02_waveform_ste_mel_mfcc.png) |
+| Đối chứng STE | Cùng 5 fold theo người nói, 3 state × 1 Gaussian. Từ 580/1.040 (55,77%) lên 782/1.040 (75,19%), tăng **19,42 điểm phần trăm**. Trung vị giảm từ 168 xuống 33 frame/WAV. Có 236 WAV sai → đúng và 34 WAV đúng → sai. | [Biểu đồ trước/sau](../results_bt4/bao_cao/04_doi_chung_endpoint.png) |
+| Chọn cấu hình | 5 fold, mỗi fold 16 người fit và 4 người validation. **7 state × 2 Gaussian: 837/1.040 (80,48%)**. Cấu hình 7 state × 1 Gaussian đạt 835/1.040 (80,29%). | [Heatmap 15 cấu hình](../results_bt4/bao_cao/05_heatmap_chon_mo_hinh.png) · [Accuracy theo người nói](../results_bt4/bao_cao/accuracy_theo_nguoi_noi.png) |
+| Retrain và EM | Fit lại 52 mô hình trên toàn bộ 20 người. 7 mô hình dừng theo dung sai, 45 chạy tới giới hạn 20 vòng. | [Hình EM đại diện](../results_bt4/bao_cao/08_em_1.png) · [Log EM đủ 52 từ](../results_bt4/validation_20261208_final/em_retrain.csv) |
+| Phân tích lỗi | Ma trận ngoài fold gồm 1.040 dự đoán. Các cặp Tăng → Tám và Lưu → Lui xảy ra 3 lần mỗi cặp. | [Ma trận 52×52](../results_bt4/bao_cao/06_confusion_validation.png) · [WAV minh họa Tăng → Tám](../results_bt4/bao_cao/07_ca_nham_validation.png) · [PCA 2D của 4 từ](../results_bt4/bao_cao/pca_4_tu.png) |
+| Viterbi | 5 WAV ngẫu nhiên từ fold 1. Model của fold fit trên 16 người và đánh giá trên E, J, O, T. Accuracy fold này **172/208 (82,69%)**, 0 lỗi xử lý. | [5 hình Viterbi](../results_bt4/bao_cao/viterbi_fold1/) |
+
+**Nhãn số liệu.** 80,48% là kết quả validation gộp dùng để chọn cấu hình. 82,69% chỉ là kết quả trên một fold. Dự đoán, accuracy, ma trận và 5 mẫu Viterbi của tập test chính thức sẽ lấy từ bộ WAV do giảng viên cấp.
+
+**Biến thiên theo người nói.** Mã I đạt 11/52 (21,15%), trong khi có người đạt 52/52. Chưa xác định nguyên nhân chênh lệch từ dữ liệu hiện có. [Accuracy theo người nói](../results_bt4/bao_cao/accuracy_theo_nguoi_noi.png)
+
+## Accuracy validation (%)
+
+| Số state | 1 Gaussian | 2 Gaussian | 3 Gaussian |
+| ---: | ---: | ---: | ---: |
+| 3 | 75,19 | 77,21 | 79,23 |
+| 4 | 75,96 | Lỗi EM | 76,73 |
+| 5 | 76,63 | 79,33 | 78,56 |
+| 6 | 77,98 | 78,85 | Lỗi EM |
+| 7 | 80,29 | **80,48** | 78,37 |
+
+Hai cấu hình lỗi số học ở Xóa (4 × 2, fold 1) và Chín (6 × 3, fold 3). Bảng dùng accuracy gộp trên 1.040 WAV cho mỗi cấu hình hoàn thành đủ 5 fold. [CSV gốc](../results_bt4/bao_cao/cv_results.csv)
+
+## Căn cứ cho phần phương pháp
+
+- STE và khung ngắn theo Chapter 6. Bài thực hành miền thời gian dùng cả STE/ZCR. Thực nghiệm BT4 trên đây chỉ sử dụng STE ở khâu cắt biên. [Chapter 6](<../books/Chapter6_SPEECH SIGNAL PROCESSING_NKDuy.pdf>) · [Lab miền thời gian](<../books/Hands-on lab on Speech Processing-Time-domain processing_2021.pdf>)
+- Phân tích phổ theo khung, cửa sổ và chuỗi Mel–log–cepstrum. Hình PCA dùng trung bình 13 chiều tĩnh của 80 WAV thuộc bốn nhãn để minh họa. GMM-HMM vẫn nhận chuỗi MFCC39 theo thời gian. [Lab miền tần số](<../books/Hands-on lab on Speech Processing-Frequency-domain processing_2021.pdf>) · [IIT Guwahati](<../books/Short-Term Frequency Domain Processing of Speech_IIT GUWAHATI Virtual Lab.pdf>) · [CMU](<../books/Spectrogram-Cepstrum-and Mel-Frequency Analysis_CMU.pdf>)
+- Dùng một GMM-HMM mỗi từ và covariance chéo. Baum–Welch học tham số, Forward chấm điểm nhãn, Viterbi xuất một đường state. Dải 3–7 state lấy từ thực nghiệm CITA 2017, dải 1–3 Gaussian lấy theo đề. [CITA 2017, mục 2 và 4](<../books/Paper_2017_CITA_Hoa_ĐiềuKhiểnBằngGiọngNói.pdf>)

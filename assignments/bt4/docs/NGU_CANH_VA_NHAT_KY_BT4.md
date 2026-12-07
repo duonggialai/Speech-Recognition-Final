@@ -54,6 +54,8 @@ Mẫu ghi run `ngày / hiện tượng + WAV / thay đổi + lý do / fold + see
 
 Run `results_bt4/validation_20261208_final/` chứa `cv_results.csv`, `04_doi_chung_endpoint.png`, `05_heatmap_chon_mo_hinh.png` và `06_confusion_validation.png`. Hình chính đã lưu trong output của notebook.
 
+[Số liệu và hình cho báo cáo](KET_QUA_BT4_CHO_BAO_CAO.md). Hình được xuất sẵn để trình bày. Tập test chính thức được xử lý riêng khi có dữ liệu do giảng viên cấp.
+
 ## Tài liệu đã rà
 
 | Nguồn | Mục dùng để tra |
