@@ -1,0 +1,17 @@
+protocol_version: bt3-stage05-06-v1
+seed: 42
+stage02_run: stage02_v2_20261207
+fold_manifest: results/bt3/stage03/stage03_final_20261207/fold_manifest.csv
+pipeline: {region: full_speech, scaler: none, endpoint: bt3-stage02-v2}
+labels: [a, e, i, o, u]
+dimensions: [13, 26, 39]
+states: [3, 4, 5]
+mixtures: [1, 2, 3]
+em: {n_iter: 300, tol: 0.01, initial_self_loop: 0.7, initial_variance_floor: 0.05, implementation: log}
+covariance: {type: diag, policy: neutral_ml, prior: -1.5, weight: 0.0, means_weight: 0.0}
+warning_delta_total: -0.01
+max_iter_eligible: true
+selection: {primary: oof_correct_desc, secondary: fold_std_population_asc, tertiary: free_parameters_asc, final: tuple_D_S_M_asc, float_tolerance: 1.0e-12}
+failure_policy: failed_validation_counts_in_140_denominator; incomplete_or_invalid_or_likelihood_warning_candidate_ineligible
+workers: 1
+thread_limits: {OMP_NUM_THREADS: 1, OPENBLAS_NUM_THREADS: 1, MKL_NUM_THREADS: 1, NUMEXPR_NUM_THREADS: 1}

@@ -1,6 +1,6 @@
 # Nhật ký phát hiện BT3
 
-Các mục giữ ID ổn định để những Stage sau có thể bổ sung hoặc bác bỏ. Stage 02 run v1 `stage02_delivery_20261207` là lịch sử; feature hiện dùng từ Stage 03 là `bt3-stage02-v2` trong `results/bt3/stage02/stage02_v2_20261207/`. Stage 04 dùng GMM-HMM covariance **neutral ML** theo source hmmlearn 0.3.3, khác prior Stage 03; pilot ở `results/bt3/stage04/pilot_20261208/`. Mọi số Stage 04 là validation OOF trên 140 WAV train, chưa là test.
+Các mục giữ ID ổn định để những Stage sau có thể bổ sung hoặc bác bỏ. Stage 02 run v1 `stage02_delivery_20261207` là lịch sử; feature hiện dùng là `bt3-stage02-v2` trong `results/bt3/stage02/stage02_v2_20261207/`. Stage 04 chọn P0 full_speech không scaler và covariance **neutral ML**; Stage05–06 ở `results/bt3/stage05_06/final_20261208/` đã khóa D26/S5/M1 bằng train CV, retrain trên 140 train rồi đánh giá 70 test. Mỗi mục dưới đây ghi rõ nguồn train/CV hay test; không dùng phát hiện test để chọn lại model.
 
 ## BT3-S02-01 — 07/12/2026 — Mép file ngắn chứa tiếng nói
 
@@ -124,3 +124,48 @@ Hai hình cực trị sinh thêm ở Stage 03: `stage03_final_20261207/figures/e
 - **Bằng chứng:** `pilot_predictions.csv`, `pipeline_ranking.csv`, `verification.json`, 64 checkpoint `jobs/` ở run `pilot_20261208`; [heatmap](assets/stage04_pilot_heatmap.png).
 - **Giới hạn/giải thích khác:** kết quả phù hợp tính bất biến của biến đổi affine chung khi khởi tạo/covariance được chuyển đơn vị tương ứng, nhưng chỉ kiểm chứng trên bốn anchor. Không suy scale luôn vô ích khi có regularization hoặc init khác.
 - **Câu báo cáo:** “Chuẩn hóa toàn cục theo fit-fold không đổi một nhãn nào trong pilot; theo tie-break, dùng pipeline không scaler đơn giản hơn.” **Slide:** cao.
+
+## BT3-S05-01 — 08/12/2026 — D26/S5/M1 đứng đầu grid train CV
+
+- **Trạng thái:** quan sát OOF train-only đã kiểm chứng; không là test hoặc khẳng định cải thiện chắc chắn trước hàng thứ hai.
+- **Phạm vi:** P0 full_speech, feature v2, neutral covariance, 27 D/S/M × bốn fold speaker trên cùng 140 WAV train; một khởi tạo deterministic.
+- **Số liệu:** D26/S5/M1 đúng **133/140**, fold 31/34/34/34, std `ddof=0` 0,037115, 264 tham số; hai hàng tiếp theo D26/S4/M3 và D39/S4/M2 cùng **131/140**. So top hai theo file: hàng thắng đúng riêng 4, runner đúng riêng 2, cùng sai 5. Tất cả 27 candidate hoàn chỉnh/eligible, 0 warning/failure.
+- **Bằng chứng:** `results/bt3/stage05_06/final_20261208/cv/grid_summary.csv`, `grid_fold_metrics.csv`, `grid_ranking.csv`, `top_two_paired.csv`, `MODEL_SELECTION_LOCK.json`; [heatmap](assets/stage05_grid_heatmaps.png).
+- **Giới hạn:** 27 candidate lặp cùng 140 file và OOF được dùng để chọn, không phải đánh giá độc lập. Chênh 2 WAV nhỏ; không suy HMM vượt BT1/BT2 vì protocol/feature có thể khác.
+- **Câu báo cáo:** “Trên bốn fold train theo speaker, D26/S5/M1 dẫn grid 27 cấu hình với 133/140 OOF, hơn nhóm sau hai file.” **Slide:** cao.
+
+## BT3-S05-02 — 08/12/2026 — Độ phức tạp không cải thiện đơn điệu
+
+- **Trạng thái:** quan sát train CV; giả thuyết tăng S/M luôn giúp accuracy bị bác bỏ trong grid này.
+- **Phạm vi:** cùng run Stage05, 140 OOF/file mỗi cấu hình, `n_iter=300`, neutral ML.
+- **Số liệu:** D13/S5/M1 đúng 130/140 nhưng M2 chỉ 121/140; D39/S5/M3 có 1.184 tham số nhưng 127/140, thấp hơn D26/S5/M1 264 tham số và 133/140. Với S5/M1, D26 133, D13 130, D39 127: D26 không luôn nằm giữa hai chiều kia. **540/540 fit dừng tolerance**, không max_iter/warning dù cap 300; min delta raw toàn grid dương khoảng +0,000202.
+- **Bằng chứng:** `grid_summary.csv`, `grid_fit_status.csv`, `grid_diagnostics.csv`, `em_history.csv`; [trade-off](assets/stage05_tradeoff.png), ba heatmap D13/26/39 trong run `cv/figures/`.
+- **Giới hạn:** các cấu hình có init/ước lượng khác nhau, chênh prediction không quy nhân quả cho riêng số state/mixture hay delta. Không dùng train likelihood khác D để chọn model.
+- **Câu báo cáo:** “Trong grid train, thêm mixture/state không bảo đảm tăng số file nhận dạng đúng; cấu hình thắng dùng một Gaussian/state.” **Slide:** cao.
+
+## BT3-S06-01 — 08/12/2026 — Năm model mới retrain hợp lệ sau lock
+
+- **Trạng thái:** đã kiểm chứng kỹ thuật trên train; không dùng train score làm test metric.
+- **Phạm vi:** P0 D26/S5/M1 đã khóa, 28 chuỗi train/lớp, 140 WAV tổng; năm fit mới, không warm-start từ fold.
+- **Số liệu:** vòng EM /a,e,i,o,u/ lần lượt 12/20/44/28/26, đều tolerance; 0 warning/failure. Min covariance từng lớp 0,03554/0,02746/0,04072/0,03489/0,04590. Bundle reload trên 5 WAV train seed 42: 25 Forward score khớp chính xác và 5 path bằng nhau.
+- **Bằng chứng:** `results/bt3/stage05_06/final_20261208/retrain/fit_status.csv`, `diagnostics.csv`, `em_history.csv`, `verification.json`; [năm EM curve](assets/stage06_final_em_five_panel.png).
+- **Giới hạn:** raw log likelihood giữa các lớp không là thước đo so chất lượng phân loại. Đây là model retrain, không phải các model CV có 21 chuỗi/lớp.
+- **Câu báo cáo:** “Sau khi khóa cấu hình, năm GMM-HMM được fit mới từ 28 WAV/lớp và nạp lại cho score/path train trùng khớp.” **Slide:** trung bình.
+
+## BT3-S06-02 — 08/12/2026 — Test 67/70, ba lỗi có hướng khác nhau
+
+- **Trạng thái:** quan sát **test chính thức** sau khóa model; không dùng để tuning.
+- **Phạm vi:** 70 WAV/14 speaker test vật lý, P0 D26/S5/M1, cùng bundle hash `537bc2f1…`; 0 file xử lý thất bại.
+- **Số liệu:** **67/70 = 95,71%**; /o/, /u/ cùng 14/14; /a/, /e/, /i/ cùng 13/14. Ba lỗi: `test/35MMQ/a`→/o/, `test/42FQT/e`→/o/, `test/42FQT/i`→/u/. Confusion sum=70, diagonal=67. Hai lỗi thuộc `42FQT`, nhưng mẫu quá nhỏ để kết luận speaker này khó hơn.
+- **Bằng chứng:** `results/bt3/stage05_06/final_20261208/test/test_metrics.json`, `test_predictions.csv`, `confusion_matrix.csv`; [hình highlight](assets/stage06_test_confusion_highlight.png).
+- **Giới hạn:** test chỉ có 14 file/lớp, sai một file đổi recall 7,14 điểm phần trăm. Không quay lại đổi D/S/M, endpoint hoặc seed theo ba lỗi này; không suy chênh với OOF là hiệu ứng riêng retrain.
+- **Câu báo cáo:** “Model đã khóa đạt 67/70 test, không lỗi xử lý; ba nhầm lẫn có hướng mỗi loại một file.” **Slide:** cao.
+
+## BT3-S06-03 — 08/12/2026 — Viterbi của file dự đoán sai vẫn dùng model dự đoán
+
+- **Trạng thái:** đã kiểm chứng trên năm mẫu test chọn trước dự đoán.
+- **Phạm vi:** seed 42 chọn ngẫu nhiên từ 70 sample_id sorted; `test/42FQT/e`, `38MDS/a`, `40MHS/u`, `33MHP/a`, `45MDV/u`; P0 D26/S5/M1.
+- **Số liệu:** 5/5 path có đúng T frame và transition self/next hợp lệ. Mẫu `42FQT/e` bị dự đoán /o/ và được decode bằng model `/o/`, không đổi sang model nhãn thật. Timestamp theo tâm frame WAV gốc; Viterbi path score tách Forward scores.
+- **Bằng chứng:** `test/viterbi_selection.csv`, `viterbi_paths.csv`, `viterbi_status.csv`, năm PNG trong `test/figures/`; [ví dụ nhầm `/e/→/o/`](assets/stage06_viterbi_42FQT_e.png).
+- **Giới hạn:** state index 0–4 là trạng thái ẩn của model, không thể gán trực tiếp thành âm vị hay khoảng lặng. Một path minh họa không giải thích nhân quả của lỗi nhận dạng.
+- **Câu báo cáo:** “Năm Viterbi được chọn trước, kể cả file dự đoán sai; đường state luôn thuộc model hệ thống đã chọn.” **Slide:** trung bình.
