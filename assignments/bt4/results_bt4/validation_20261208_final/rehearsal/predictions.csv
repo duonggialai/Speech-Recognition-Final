@@ -1,0 +1,6 @@
+﻿path,speaker,true_id,true_label,pred_id,pred_label,correct,score,margin_per_frame,error
+data/words/train/T/T08.wav,T,VC008,Trước,VC008,Trước,True,-1101.2291233836856,11.268981124837419,
+data/words/train/E/E29.wav,E,VC029,Sai,VC029,Sai,True,-1284.9663687778477,4.419273603346984,
+data/words/train/E/E07.wav,E,VC007,Kế,VC007,Kế,True,-1186.8542265157973,9.140985730829724,
+data/words/train/T/T34.wav,T,VC034,Có,VC034,Có,True,-1470.234269057316,4.466655332523208,
+data/words/train/J/J19.wav,J,VC019,Lại,VC019,Lại,True,-2213.749786563496,3.58414755772376,

@@ -1,0 +1,25 @@
+{
+  "model": {
+    "endpoint": "ste",
+    "states": 7,
+    "mixes": 2,
+    "correct": 837,
+    "total": 1040,
+    "accuracy": 0.8048076923076923,
+    "fold_sd": 0.08742071640523622,
+    "seconds": 100.65138909997768,
+    "error": ""
+  },
+  "feature": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 30
+  },
+  "seed": 42,
+  "folds": 5,
+  "max_iterations": 20
+}
