@@ -211,9 +211,28 @@ class DiagonalGMMHMM(GMMHMM):
         # The emissions have already been initialized from temporal segments.
         # GMMHMM._init otherwise also runs its own K-means on all observations.
         BaseHMM._init(self, x, lengths)
+        self.occupancy_repairs_ = 0
+        self.transition_repairs_ = 0
 
     def _do_mstep(self, stats):
-        super()._do_mstep(stats)
+        # Dividing by a nearly zero posterior count cannot estimate new moments.
+        # Keep the previous moments for those mixtures and still update weights.
+        empty = stats["post_mix_sum"] <= 1e-12
+        previous_means, previous_covars = self.means_, self.covars_
+        previous_transitions = self.transmat_
+        with np.errstate(divide="ignore", invalid="ignore"):
+            super()._do_mstep(stats)
+        self.means_[empty] = previous_means[empty]
+        self.covars_[empty] = previous_covars[empty]
+        self.occupancy_repairs_ += int(empty.sum())
+
+        # A state with no observed outgoing transition keeps its allowed row.
+        missing = self.transmat_.sum(axis=1) == 0
+        self.transmat_[missing] = previous_transitions[missing]
+        self.transition_repairs_ += int(missing.sum())
+        if not all(np.isfinite(values).all() for values in
+                   (self.means_, self.covars_, self.transmat_, self.weights_)):
+            raise ValueError("EM có tham số không hữu hạn sau cập nhật")
         np.maximum(self.covars_, self.min_covar, out=self.covars_)
 
     def _component_log_densities(self, x):
@@ -298,7 +317,9 @@ def train(records, features, labels, states, mixes, iterations, seed):
         gain = trace[-1] - trace[-2] if len(trace) >= 2 else np.inf
         reason = ("likelihood_decreased" if gain < -1e-6 else
                   "tolerance" if gain < 0.1 else "iteration_limit")
-        traces.extend(dict(word=word, iteration=i, log_likelihood=float(score), stop_reason=reason)
+        traces.extend(dict(word=word, iteration=i, log_likelihood=float(score), stop_reason=reason,
+                           occupancy_repairs=models[word].occupancy_repairs_,
+                           transition_repairs=models[word].transition_repairs_)
                       for i, score in enumerate(trace, 1))
     return {"models": models, "mean": mean, "scale": scale, "labels": dict(labels)}, traces
 
