@@ -15,6 +15,8 @@ Cùng 5 fold và 7 state × 2 Gaussian. Nới biên STE bằng cách giảm ngư
 
 Chọn cấu hình kết hợp, tăng **2,12 điểm phần trăm** so với baseline. Accuracy của người nói I vẫn là 11/52 ở cấu hình được chọn. Kết quả chọn trên cùng dữ liệu validation. [Biểu đồ đối chứng](../results_bt4/feature_ablation_20261208/feature_ablation.png) · [CSV](../results_bt4/feature_ablation_20261208/feature_ablation.csv) · [Ma trận 52×52 của cấu hình mới](../results_bt4/feature_ablation_20261208/confusion_validation.png)
 
+Đã retrain 52 mô hình và kiểm tra lại điểm sau khi nạp. EM có 6 mô hình dừng theo dung sai và 46 chạy đến giới hạn 20 vòng. Fold 1 đạt 173/208 (83,17%). [Model đã chọn](../results_bt4/feature_ablation_20261208/model_bt4.npz) · [EM retrain](../results_bt4/feature_ablation_20261208/em_retrain.csv) · [Viterbi fold 1](../results_bt4/feature_ablation_20261208/viterbi_fold1/)
+
 ## Kết quả với đặc trưng baseline
 
 Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/12 dành 15 phút cho nhóm làm đủ bốn bài và quy định không có mục demo định kỳ. Yêu cầu chạy test của BT4 vẫn áp dụng khi giảng viên cấp dữ liệu đầu buổi. [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>)
