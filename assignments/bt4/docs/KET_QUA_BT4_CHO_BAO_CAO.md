@@ -10,7 +10,7 @@ Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/
 | --- | --- | --- |
 | Dữ liệu và đặc trưng | Đủ 1.040 WAV PCM16 mono 16 kHz. Cắt hai biên bằng STE, giữ toàn chuỗi từ. Hamming 25 ms, hop 10 ms. MFCC39 gồm 13 tĩnh, 13 delta, 13 delta-delta. | [Waveform, STE, log-Mel và MFCC39 của A08](../results_bt4/bao_cao/02_waveform_ste_mel_mfcc.png) |
 | Đối chứng STE | Cùng 5 fold theo người nói, 3 state × 1 Gaussian. Từ 580/1.040 (55,77%) lên 782/1.040 (75,19%), tăng **19,42 điểm phần trăm**. Trung vị giảm từ 168 xuống 33 frame/WAV. Có 236 WAV sai → đúng và 34 WAV đúng → sai. | [Biểu đồ trước/sau](../results_bt4/bao_cao/04_doi_chung_endpoint.png) |
-| Chọn cấu hình | 5 fold, mỗi fold 16 người fit và 4 người validation. **7 state × 2 Gaussian: 837/1.040 (80,48%)**. Cấu hình 7 state × 1 Gaussian đạt 835/1.040 (80,29%). | [Heatmap 15 cấu hình](../results_bt4/bao_cao/05_heatmap_chon_mo_hinh.png) · [Accuracy theo người nói](../results_bt4/bao_cao/accuracy_theo_nguoi_noi.png) |
+| Chọn cấu hình | 5 fold, mỗi fold 16 người fit và 4 người validation. **7 state × 2 Gaussian: 837/1.040 (80,48%)**. Cấu hình 7 state × 1 Gaussian đạt 835/1.040 (80,29%). | [Heatmap 15 cấu hình sau sửa EM](../results_bt4/em_occupancy_20261208/heatmap_em_occupancy.png) · [Accuracy theo người nói](../results_bt4/bao_cao/accuracy_theo_nguoi_noi.png) |
 | Retrain và EM | Fit lại 52 mô hình trên toàn bộ 20 người. 7 mô hình dừng theo dung sai, 45 chạy tới giới hạn 20 vòng. | [Hình EM đại diện](../results_bt4/bao_cao/08_em_1.png) · [Log EM đủ 52 từ](../results_bt4/validation_20261208_final/em_retrain.csv) |
 | Phân tích lỗi | Ma trận ngoài fold gồm 1.040 dự đoán. Các cặp Tăng → Tám và Lưu → Lui xảy ra 3 lần mỗi cặp. | [Ma trận 52×52](../results_bt4/bao_cao/06_confusion_validation.png) · [WAV minh họa Tăng → Tám](../results_bt4/bao_cao/07_ca_nham_validation.png) · [PCA 2D của 4 từ](../results_bt4/bao_cao/pca_4_tu.png) |
 | Viterbi | 5 WAV ngẫu nhiên từ fold 1. Model của fold fit trên 16 người và đánh giá trên E, J, O, T. Accuracy fold này **172/208 (82,69%)**, 0 lỗi xử lý. | [5 hình Viterbi](../results_bt4/bao_cao/viterbi_fold1/) |
@@ -24,12 +24,12 @@ Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/
 | Số state | 1 Gaussian | 2 Gaussian | 3 Gaussian |
 | ---: | ---: | ---: | ---: |
 | 3 | 75,19 | 77,21 | 79,23 |
-| 4 | 75,96 | Lỗi EM | 76,73 |
+| 4 | 75,96 | 79,42 | 76,73 |
 | 5 | 76,63 | 79,33 | 78,56 |
-| 6 | 77,98 | 78,85 | Lỗi EM |
+| 6 | 77,98 | 78,85 | 78,27 |
 | 7 | 80,29 | **80,48** | 78,37 |
 
-Hai cấu hình lỗi số học ở Xóa (4 × 2, fold 1) và Chín (6 × 3, fold 3). Bảng dùng accuracy gộp trên 1.040 WAV cho mỗi cấu hình hoàn thành đủ 5 fold. [CSV gốc](../results_bt4/bao_cao/cv_results.csv)
+Lượt đầu lỗi ở Xóa (4 × 2, fold 1) và Chín (6 × 3, fold 3). Ở bước M của EM, giữ mean và covariance của vòng trước nếu số frame hiệu dụng của Gaussian ≤ 10⁻¹². Sau sửa, cả hai cấu hình chạy đủ 5 fold. Chạy lại cấu hình đã chọn 7 × 2 cho đúng cùng 1.040 dự đoán và điểm số. [CSV đã cập nhật](../results_bt4/em_occupancy_20261208/cv_results.csv) · [Log can thiệp EM](../results_bt4/em_occupancy_20261208/occupancy_repairs.csv)
 
 ## Căn cứ cho phần phương pháp
 

@@ -1,0 +1,15 @@
+{
+  "prediction_changes": 0,
+  "max_score_change": 0.0,
+  "best": {
+    "endpoint": "ste",
+    "states": 7,
+    "mixes": 2,
+    "correct": 837,
+    "total": 1040,
+    "accuracy": 0.8048076923076923,
+    "fold_sd": 0.08742071640523622,
+    "seconds": 150.41344579996075,
+    "error": ""
+  }
+}
