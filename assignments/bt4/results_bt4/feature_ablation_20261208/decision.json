@@ -1,0 +1,9 @@
+{
+  "variant": "wide_endpoint_center_energy",
+  "correct": 859,
+  "total": 1040,
+  "accuracy": 0.8259615384615384,
+  "gained": 59,
+  "lost": 37,
+  "speaker_I": 11
+}

@@ -1,0 +1,26 @@
+{
+  "model": {
+    "variant": "wide_endpoint_center_energy",
+    "correct": 859,
+    "total": 1040,
+    "accuracy": 0.8259615384615384,
+    "gained": 59,
+    "lost": 37,
+    "speaker_I": 11
+  },
+  "states": 7,
+  "mixes": 2,
+  "feature": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 45,
+    "peak_fraction": 0.005,
+    "center_log_energy": true
+  },
+  "folds": 5,
+  "seed": 42
+}

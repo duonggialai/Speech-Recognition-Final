@@ -1,0 +1,35 @@
+{
+  "wide_endpoint": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 45,
+    "peak_fraction": 0.005,
+    "center_log_energy": false
+  },
+  "center_energy": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 30,
+    "peak_fraction": 0.02,
+    "center_log_energy": true
+  },
+  "wide_endpoint_center_energy": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 45,
+    "peak_fraction": 0.005,
+    "center_log_energy": true
+  }
+}

@@ -1,0 +1,5 @@
+﻿variant,correct,total,accuracy,gained,lost,speaker_I
+baseline,837,1040,0.8048076923076923,0,0,11
+wide_endpoint,854,1040,0.8211538461538461,61,44,14
+center_energy,831,1040,0.7990384615384616,32,38,9
+wide_endpoint_center_energy,859,1040,0.8259615384615384,59,37,11

@@ -42,6 +42,8 @@ class FeatureConfig:
     fft_size: int = 512
     mel_bands: int = 40
     padding_ms: int = 30
+    peak_fraction: float = 0.02
+    center_log_energy: bool = False
 
 
 @dataclass
@@ -169,7 +171,7 @@ def analyze(x, cfg):
         raise ValueError("Tín hiệu im lặng hoặc gần như không có năng lượng")
     edge = max(1, min(round(0.1 * cfg.sample_rate / hop), len(energy) // 4))
     noise = np.median(np.r_[energy[:edge], energy[-edge:]])
-    threshold = min(0.25 * peak, max(5 * noise, 0.02 * peak))
+    threshold = min(0.25 * peak, max(5 * noise, cfg.peak_fraction * peak))
     active = np.flatnonzero(energy >= threshold)
     padding = round(cfg.sample_rate * cfg.padding_ms / 1000)
     if cfg.endpoint == "ste":
@@ -184,6 +186,8 @@ def analyze(x, cfg):
     mel = power @ mel_filters(cfg.sample_rate, cfg.fft_size, cfg.mel_bands).T
     cepstral = dct(np.log(np.maximum(mel, 1e-12)), type=2, norm="ortho", axis=1)
     log_energy = np.log(np.maximum(np.sum(windowed ** 2, axis=1), 1e-12))
+    if cfg.center_log_energy:
+        log_energy -= log_energy.mean()
     static = np.column_stack([cepstral[:, 1:13], log_energy])
     change = delta(static)
     mfcc = np.hstack([static, change, delta(change)])

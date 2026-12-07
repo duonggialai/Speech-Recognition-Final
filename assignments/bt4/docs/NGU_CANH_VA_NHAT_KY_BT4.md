@@ -50,6 +50,7 @@ Cài thư viện bằng `python -m pip install -r requirements-bt4.txt`. Noteboo
 | 08/12 | Retrain trên 20 người. Có 45/52 mô hình chạm giới hạn 20 vòng và 7/52 đạt dung sai. | Lưu đủ 52 đường EM và bundle. Viterbi tổng duyệt trên 5 mẫu validation. Chờ tập test chính thức. |
 | 08/12 | Chạy lại ô test trên toàn bộ fold 1 với model 7 state × 2 mix lưu từ 16 người train của fold. Giữ riêng E, J, O, T. | Đúng 172/208 (82,69%), sai 36, lỗi xử lý 0. Điểm và nhãn của 208 WAV khớp lần CV. Đã kiểm tra tổng ma trận 52×52 và 5 chuỗi Viterbi. Kết quả trong `results_bt4/kiem_thu_fold1_20261208/`. |
 | 08/12 | Bước M của EM chia cho số frame hiệu dụng gần 0 trong hai cấu hình lỗi. | Giữ mean và covariance vòng trước khi số frame hiệu dụng ≤ 10⁻¹². Giữ hàng transition trước nếu state thiếu dữ liệu chuyển tiếp. Chạy lại 5 fold. 4 × 2 đạt 826/1.040 (79,42%) và 6 × 3 đạt 814/1.040 (78,27%). 7 × 2 khớp toàn bộ 1.040 dự đoán và điểm số. Kết quả ở `results_bt4/em_occupancy_20261208/`. |
+| 08/12 | Thử nới biên để giữ phần âm yếu và định tâm log-energy để giảm ảnh hưởng mức thu. | Cùng 5 fold, 7 × 2. Baseline 837/1.040, nới biên 854/1.040, định tâm 831/1.040, kết hợp 859/1.040. Chọn kết hợp. Ngưỡng theo đỉnh 0,5%, đệm 45 ms, định tâm log-energy trước khi tính delta. Kết quả ở `results_bt4/feature_ablation_20261208/`. |
 
 Mẫu ghi run `ngày / hiện tượng + WAV / thay đổi + lý do / fold + seed / trước → sau / bảng hoặc hình / quyết định`.
 

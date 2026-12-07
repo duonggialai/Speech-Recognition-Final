@@ -2,6 +2,21 @@
 
 **08/12/2026 · MFCC39 + GMM-HMM mức từ · 20 người × 52 từ**
 
+## Cấu hình đặc trưng đã chọn
+
+Cùng 5 fold và 7 state × 2 Gaussian. Nới biên STE bằng cách giảm ngưỡng tối thiểu theo đỉnh từ 2% xuống 0,5% và tăng đệm từ 30 lên 45 ms. Định tâm log-energy bằng trung bình từng WAV trước khi tính delta.
+
+| Đặc trưng | Đúng / 1.040 | Accuracy | Sai → đúng | Đúng → sai |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 837 | 80,48% | 0 | 0 |
+| Nới biên STE | 854 | 82,12% | 61 | 44 |
+| Định tâm log-energy | 831 | 79,90% | 32 | 38 |
+| Kết hợp | **859** | **82,60%** | 59 | 37 |
+
+Chọn cấu hình kết hợp, tăng **2,12 điểm phần trăm** so với baseline. Accuracy của người nói I vẫn là 11/52 ở cấu hình được chọn. Kết quả chọn trên cùng dữ liệu validation. [Biểu đồ đối chứng](../results_bt4/feature_ablation_20261208/feature_ablation.png) · [CSV](../results_bt4/feature_ablation_20261208/feature_ablation.csv) · [Ma trận 52×52 của cấu hình mới](../results_bt4/feature_ablation_20261208/confusion_validation.png)
+
+## Kết quả với đặc trưng baseline
+
 Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/12 dành 15 phút cho nhóm làm đủ bốn bài và quy định không có mục demo định kỳ. Yêu cầu chạy test của BT4 vẫn áp dụng khi giảng viên cấp dữ liệu đầu buổi. [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>)
 
 ## Quy trình và kết quả
@@ -15,7 +30,7 @@ Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/
 | Phân tích lỗi | Ma trận ngoài fold gồm 1.040 dự đoán. Các cặp Tăng → Tám và Lưu → Lui xảy ra 3 lần mỗi cặp. | [Ma trận 52×52](../results_bt4/bao_cao/06_confusion_validation.png) · [WAV minh họa Tăng → Tám](../results_bt4/bao_cao/07_ca_nham_validation.png) · [PCA 2D của 4 từ](../results_bt4/bao_cao/pca_4_tu.png) |
 | Viterbi | 5 WAV ngẫu nhiên từ fold 1. Model của fold fit trên 16 người và đánh giá trên E, J, O, T. Accuracy fold này **172/208 (82,69%)**, 0 lỗi xử lý. | [5 hình Viterbi](../results_bt4/bao_cao/viterbi_fold1/) |
 
-**Nhãn số liệu.** 80,48% là kết quả validation gộp dùng để chọn cấu hình. 82,69% chỉ là kết quả trên một fold. Dự đoán, accuracy, ma trận và 5 mẫu Viterbi của tập test chính thức sẽ lấy từ bộ WAV do giảng viên cấp.
+**Nhãn số liệu.** 80,48% là kết quả validation gộp khi chọn số state/Gaussian với đặc trưng baseline. 82,69% chỉ là kết quả trên một fold của baseline. Dự đoán, accuracy, ma trận và 5 mẫu Viterbi của tập test chính thức sẽ lấy từ bộ WAV do giảng viên cấp.
 
 **Biến thiên theo người nói.** Mã I đạt 11/52 (21,15%), trong khi có người đạt 52/52. Chưa xác định nguyên nhân chênh lệch từ dữ liệu hiện có. [Accuracy theo người nói](../results_bt4/bao_cao/accuracy_theo_nguoi_noi.png)
 
