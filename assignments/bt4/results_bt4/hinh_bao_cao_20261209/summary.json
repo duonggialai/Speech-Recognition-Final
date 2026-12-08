@@ -1,0 +1,36 @@
+{
+  "correct": 871,
+  "total": 1040,
+  "accuracy": 0.8375,
+  "fold_correct": {
+    "1": 178,
+    "2": 148,
+    "3": 169,
+    "4": 182,
+    "5": 194
+  },
+  "held_out_fold1": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "fold1_samples": [
+    "T08.wav",
+    "E29.wav",
+    "E07.wav",
+    "T34.wav",
+    "J19.wav"
+  ],
+  "em_status": {
+    "iteration_limit": 48,
+    "tolerance": 4
+  },
+  "misclassification": {
+    "file": "O47.wav",
+    "true": "A",
+    "predicted": "O",
+    "count": 5
+  },
+  "png": 22
+}

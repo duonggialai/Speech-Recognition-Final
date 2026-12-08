@@ -2,6 +2,8 @@
 
 **08/12/2026 · MFCC39 + GMM-HMM mức từ · 20 người × 52 từ**
 
+[Danh mục 22 hình cho slide và báo cáo](HINH_SLIDE_BT4.md)
+
 ## Cấu hình đặc trưng đã chọn
 
 **Cập nhật 09/12.** Thêm định tâm cepstral theo từng WAV vào cấu hình kết hợp bên dưới. Trên cùng 5 fold, accuracy tăng từ **859/1.040 (82,60%)** lên **871/1.040 (83,75%)**, tương đương **1,15 điểm phần trăm**. Có 55 WAV sai → đúng và 43 WAV đúng → sai. Người nói I tăng từ 11 lên 14/52. Giữ thay đổi và fit lại 52 mô hình. [Biểu đồ đối chứng](../results_bt4/cepstral_centering_20261209/cepstral_centering.png) · [Ma trận validation](../results_bt4/cepstral_centering_20261209/confusion_validation.png)
