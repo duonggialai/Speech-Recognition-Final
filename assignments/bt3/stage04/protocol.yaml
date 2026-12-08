@@ -1,0 +1,17 @@
+seed: 42
+stage02_run: stage02_v2_20261207
+stage03_run: stage03_final_20261207
+fold_manifest: results/bt3/stage03/stage03_final_20261207/fold_manifest.csv
+regions: [full_speech, stable_third]
+scaling: [none, global_standard]
+anchors:
+  - {dimensions: 13, states: 3, mixtures: 1}
+  - {dimensions: 13, states: 3, mixtures: 2}
+  - {dimensions: 39, states: 3, mixtures: 1}
+  - {dimensions: 39, states: 3, mixtures: 2}
+em: {n_iter: 100, tol: 0.01, initial_self_loop: 0.7, initial_variance_floor: 0.05}
+covariance_policy: neutral_ml
+covariance_prior: -1.5
+covariance_weight: 0.0
+warning_delta_total: -0.01
+selection_rule: mean_oof_across_4_anchors_then_fewer_fit_warnings_then_lower_fold_std_then_simpler

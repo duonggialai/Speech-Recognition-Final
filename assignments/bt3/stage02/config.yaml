@@ -1,0 +1,23 @@
+seed: 42
+sample_rate: 16000
+frame_samples: 400
+hop_samples: 160
+n_fft: 512
+n_mels: 40
+n_mfcc: 13
+fmin: 0
+fmax: 8000
+log_floor: 1.0e-10
+endpoint:
+  edge_fraction: 0.10
+  noise_multiplier: 4.0
+  noise_cap_fraction: 0.5
+  peak_quantile: 0.90
+  relative_floor: 0.04
+  min_contrast_p90_p10: 2.5
+  smooth_frames: 3
+  max_gap_frames: 3
+  min_speech_frames: 8
+  padding_samples: 320
+scatter_frames_per_file: 8
+algorithm_version: bt3-stage02-v2

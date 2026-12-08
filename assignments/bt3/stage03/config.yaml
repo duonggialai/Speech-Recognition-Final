@@ -1,0 +1,8 @@
+seed: 42
+fold: 0
+n_folds: 4
+stage02_run: stage02_v2_20261207
+region: full_speech
+baseline: {dimensions: 13, states: 3, mixtures: 1}
+large_smoke: {dimensions: 39, states: 5, mixtures: 3}
+em: {n_iter: 100, tol: 0.01, initial_self_loop: 0.7, initial_variance_floor: 0.05, covariance_prior: 0.0, covariance_weight: 0.01}

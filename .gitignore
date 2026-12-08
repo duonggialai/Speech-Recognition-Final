@@ -24,6 +24,8 @@ htmlcov/
 /data/cache/
 /Tai lieu tham khao/
 /K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx
+/TLTK
+
 
 # Generated artifacts and large model files
 /checkpoints/*
