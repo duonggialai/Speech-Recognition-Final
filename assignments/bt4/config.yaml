@@ -13,9 +13,13 @@ data:
 region:
   source: detected_speech
   use: full_detected_word
+  peak_fraction: 0.005
+  padding_ms: 45
 
 features:
   dimensions: 39
+  center_log_energy: true
+  center_cepstra: true
   composition: [static, delta, delta_delta]
 
 search:

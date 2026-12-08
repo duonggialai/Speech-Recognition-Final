@@ -44,6 +44,7 @@ class FeatureConfig:
     padding_ms: int = 30
     peak_fraction: float = 0.02
     center_log_energy: bool = False
+    center_cepstra: bool = False
 
 
 @dataclass
@@ -78,7 +79,7 @@ def load_labels(path):
     return dict(sorted(labels.items()))
 
 
-def scan(folder, labels, expected_speakers=None):
+def scan(folder, labels, expected_speakers=None, *, scan_errors=None):
     folder = Path(folder)
     records = []
     seen = set()
@@ -88,13 +89,20 @@ def scan(folder, labels, expected_speakers=None):
         speaker = path.parent.name.upper()
         match = re.fullmatch(r"([A-Z]+)[_ -]?(?:VC)?(\d{2,3})", path.stem.upper())
         if match is None or (path.parent != folder and match[1] != speaker):
-            raise ValueError(f"Tên WAV không khớp mã người và mã từ: {path}")
-        speaker, number = match.groups()
-        word = f"VC{int(number):03d}"
-        if word not in labels or (speaker, word) in seen:
-            raise ValueError(f"Nhãn lạ hoặc cặp người/từ bị trùng: {path}")
-        seen.add((speaker, word))
-        records.append(Record(path, speaker, word))
+            record = Record(path, "", "")
+            error = "Tên WAV không khớp mã người và mã từ"
+        else:
+            speaker, number = match.groups()
+            record = Record(path, speaker, f"VC{int(number):03d}")
+            key = (speaker, record.word)
+            error = ("Mã từ không có trong bảng nhãn" if record.word not in labels else
+                     "Cặp người/từ bị trùng" if key in seen else "")
+            seen.add(key)
+        if error:
+            if scan_errors is None or expected_speakers is not None:
+                raise ValueError(f"{error}: {path}")
+            scan_errors[record] = error
+        records.append(record)
     if not records:
         raise ValueError(f"Không tìm thấy tệp WAV trong {folder}")
     if expected_speakers is not None:
@@ -185,6 +193,8 @@ def analyze(x, cfg):
     power = abs(np.fft.rfft(windowed, cfg.fft_size)) ** 2 / cfg.fft_size
     mel = power @ mel_filters(cfg.sample_rate, cfg.fft_size, cfg.mel_bands).T
     cepstral = dct(np.log(np.maximum(mel, 1e-12)), type=2, norm="ortho", axis=1)
+    if cfg.center_cepstra:
+        cepstral -= cepstral.mean(axis=0)
     log_energy = np.log(np.maximum(np.sum(windowed ** 2, axis=1), 1e-12))
     if cfg.center_log_energy:
         log_energy -= log_energy.mean()
@@ -349,7 +359,7 @@ def predict(records, features, bundle, errors=None):
     rows = []
     for r in records:
         row = dict(path=r.path.as_posix(), speaker=r.speaker, true_id=r.word,
-                   true_label=labels[r.word], pred_id="", pred_label="", correct=False,
+                   true_label=labels.get(r.word, ""), pred_id="", pred_label="", correct=False,
                    score=float("nan"), margin_per_frame=float("nan"), error="")
         if errors and r in errors:
             row["error"] = errors[r]

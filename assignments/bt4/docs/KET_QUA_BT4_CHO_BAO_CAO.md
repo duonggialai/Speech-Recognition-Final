@@ -4,6 +4,8 @@
 
 ## Cấu hình đặc trưng đã chọn
 
+**Cập nhật 09/12.** Thêm định tâm cepstral theo từng WAV vào cấu hình kết hợp bên dưới. Trên cùng 5 fold, accuracy tăng từ **859/1.040 (82,60%)** lên **871/1.040 (83,75%)**, tương đương **1,15 điểm phần trăm**. Có 55 WAV sai → đúng và 43 WAV đúng → sai. Người nói I tăng từ 11 lên 14/52. Giữ thay đổi và fit lại 52 mô hình. [Biểu đồ đối chứng](../results_bt4/cepstral_centering_20261209/cepstral_centering.png) · [Ma trận validation](../results_bt4/cepstral_centering_20261209/confusion_validation.png)
+
 Cùng 5 fold và 7 state × 2 Gaussian. Nới biên STE bằng cách giảm ngưỡng tối thiểu theo đỉnh từ 2% xuống 0,5% và tăng đệm từ 30 lên 45 ms. Định tâm log-energy bằng trung bình từng WAV trước khi tính delta.
 
 | Đặc trưng | Đúng / 1.040 | Accuracy | Sai → đúng | Đúng → sai |

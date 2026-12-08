@@ -52,6 +52,9 @@ Cài thư viện bằng `python -m pip install -r requirements-bt4.txt`. Noteboo
 | 08/12 | Bước M của EM chia cho số frame hiệu dụng gần 0 trong hai cấu hình lỗi. | Giữ mean và covariance vòng trước khi số frame hiệu dụng ≤ 10⁻¹². Giữ hàng transition trước nếu state thiếu dữ liệu chuyển tiếp. Chạy lại 5 fold. 4 × 2 đạt 826/1.040 (79,42%) và 6 × 3 đạt 814/1.040 (78,27%). 7 × 2 khớp toàn bộ 1.040 dự đoán và điểm số. Kết quả ở `results_bt4/em_occupancy_20261208/`. |
 | 08/12 | Thử nới biên để giữ phần âm yếu và định tâm log-energy để giảm ảnh hưởng mức thu. | Cùng 5 fold, 7 × 2. Baseline 837/1.040, nới biên 854/1.040, định tâm 831/1.040, kết hợp 859/1.040. Chọn kết hợp. Ngưỡng theo đỉnh 0,5%, đệm 45 ms, định tâm log-energy trước khi tính delta. Kết quả ở `results_bt4/feature_ablation_20261208/`. |
 
+| 09/12 | Thử định tâm C1–C12 theo từng WAV để giảm khác biệt phổ trung bình giữa bản thu. | Cùng 5 fold và 7 × 2, tăng 859 → 871/1.040 (83,75%). Người I tăng 11 → 14/52. Giữ thay đổi, retrain và kiểm tra nạp model. |
+| 09/12 | Một WAV sai tên hoặc mã từ làm dừng cả tập test. | Ghi lỗi từng WAV, giữ trong mẫu số và tiếp tục xử lý các WAV hợp lệ. Đã kiểm tra 2 WAV hợp lệ, 2 tên/mã lỗi và 1 WAV hỏng. |
+
 Mẫu ghi run `ngày / hiện tượng + WAV / thay đổi + lý do / fold + seed / trước → sau / bảng hoặc hình / quyết định`.
 
 Run `results_bt4/validation_20261208_final/` chứa `cv_results.csv`, `04_doi_chung_endpoint.png`, `05_heatmap_chon_mo_hinh.png` và `06_confusion_validation.png`. Hình chính đã lưu trong output của notebook.

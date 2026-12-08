@@ -15,4 +15,4 @@ python -m pip install -r requirements-bt4.txt
 
 Đặt bộ dữ liệu giảng viên cấp vào `data/words/train/A` đến `data/words/train/T` và bảng nhãn vào `data/words/TextLabels.docx` tính từ thư mục này. [Nguồn bộ huấn luyện](https://drive.google.com/drive/folders/1cI1Osib9oFyVJT878WEDKrw-AWsg-YIc?usp=sharing)
 
-Mở notebook bằng kernel Python đã cài thư viện và đặt thư mục làm việc ở `assignments/bt4`. Notebook có sẵn biểu đồ và đầu ra của lần chạy. Kết quả validation theo 5 fold là 859/1.040 (82,60%). Khi có tập test chính thức, đặt `TEST_DIR` trong ô test. Bộ mô hình và manifest đã lưu trong `results_bt4/feature_ablation_20261208/`.
+Mở notebook bằng kernel Python đã cài thư viện và đặt thư mục làm việc ở `assignments/bt4`. Notebook có sẵn biểu đồ và đầu ra của lần chạy. Kết quả validation theo 5 fold là 871/1.040 (83,75%). Khi có tập test chính thức, đặt `TEST_DIR` trong ô test. Bộ mô hình và manifest đã lưu trong `results_bt4/cepstral_centering_20261209/`.
