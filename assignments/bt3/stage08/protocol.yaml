@@ -1,0 +1,57 @@
+study: exploratory_post_selection/post_test_research
+run_id: study_20261208
+source_run: results/bt3/stage05_06/final_20261208
+seed: 42
+questions:
+  - Why did D26/S5/M1 lead the fixed speaker-CV grid?
+  - Is the larger model's lower CV score compatible with data scarcity or initialization sensitivity?
+  - How much of the HMM result depends on frame order versus frame density?
+  - Which stored-model score components and time regions decide the three test errors?
+fixed:
+  split: configs/vowel_split.csv
+  fold_manifest: results/bt3/stage05_06/final_20261208/cv/fold_manifest.csv
+  region: full_speech
+  feature_version: bt3-stage02-v2
+  covariance: diag_neutral_ml
+  em_max_iter: 300
+  em_tol_total: 0.01
+  labels: [a, e, i, o, u]
+retrospective:
+  controlled_pairs: [[13,5,1],[26,5,1],[39,5,1],[26,3,1],[26,4,1],[26,5,2],[26,5,3],[26,4,3],[39,4,2],[39,5,3]]
+  speaker_drop: one_speaker_from_saved_oof_only
+learning:
+  configurations: [[26,5,1],[26,5,3]]
+  training_speaker_counts: [7,14,21]
+  fixed_validation_speakers_per_fold: 7
+  shuffle_seed: 42
+  reuse_21_speaker_checkpoints: true
+initialization:
+  configurations: [[26,5,3],[39,5,3]]
+  seeds: [17,42,2026]
+  method: statewise_kmeans_plusplus
+  kmeans_n_init: 1
+  cluster_policy: fail_and_record_if_empty_or_nonfinite
+equal_budget:
+  hmm: [26,5,1]
+  independent_gmm_components: 5
+  covariance: diag
+  reg_covar: 0.0
+  init: temporal_five_groups
+  max_iter: 300
+  tol_average_per_frame: 0.000001
+order_probe:
+  hmm: [[13,5,1],[26,5,1]]
+  transformations: [original,reverse,shuffle_17,shuffle_42,shuffle_2026]
+  preserve_rows_and_T: true
+test_forensics:
+  bundle: original_locked_only
+  errors: [test/35MMQ/a,test/42FQT/e,test/42FQT/i]
+  control: nearest_T_correct_same_true_label_then_sample_id
+  segments: [first_third,middle_third,last_third]
+  no_new_model_or_threshold_from_test: true
+hypothesis_decision_rules:
+  data_scarcity: compare_train_and_fixed_validation_accuracy_and_own_class_ll_per_frame_across_nested_speaker_counts; describe_pattern_not_cause
+  initialization: compare_all_seed_results_and_canonical_emission_density_on_same_train_probe; no_validation_seed_selection
+  temporal_order: compare_saved_HMM_scores_under_row_permutation_with_GMM_invariance; distinguish_score_change_from_accuracy_change
+  test_errors: reconcile_prefix_and_path_decomposition_with_saved_forward_gap; describe_score_mechanism_not_physical_cause
+failure_policy: retain_every_failed_fit_or_prediction_in_denominator_and_report_coverage

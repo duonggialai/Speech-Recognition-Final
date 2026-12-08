@@ -169,3 +169,59 @@ Hai hình cực trị sinh thêm ở Stage 03: `stage03_final_20261207/figures/e
 - **Bằng chứng:** `test/viterbi_selection.csv`, `viterbi_paths.csv`, `viterbi_status.csv`, năm PNG trong `test/figures/`; [ví dụ nhầm `/e/→/o/`](assets/stage06_viterbi_42FQT_e.png).
 - **Giới hạn:** state index 0–4 là trạng thái ẩn của model, không thể gán trực tiếp thành âm vị hay khoảng lặng. Một path minh họa không giải thích nhân quả của lỗi nhận dạng.
 - **Câu báo cáo:** “Năm Viterbi được chọn trước, kể cả file dự đoán sai; đường state luôn thuộc model hệ thống đã chọn.” **Slide:** trung bình.
+
+## BT3-S07-01 — 08/12/2026 — Căn trục thời gian Viterbi là điều kiện đọc hình đúng
+
+- **Trạng thái:** đã sửa bản trình bày, không đổi path/timestamp/prediction gốc.
+- **Phạm vi:** đúng năm sample test đã chọn seed 42; vẽ lại từ bảng Viterbi và MFCC trích bằng config khóa chỉ để hiển thị.
+- **Số liệu:** ba axes dữ liệu ở mỗi PNG có cùng mép trái, độ rộng, xlim theo WAV gốc; pixel x ở frame đầu/giữa/cuối lệch tối đa **0 px** trên cả năm hình. Với `test/42FQT/e`, full_start=3520 sample, T=49, tâm frame đầu/cuối 0,2325/0,7125 s; path của model dự đoán /o/.
+- **Bằng chứng:** `results/bt3/stage07_handoff/handoff_20261208/FIGURE_CHECKS.json`; [hình mới](assets/stage07_viterbi_aligned_42FQT_e.png), [hình cũ](assets/stage06_viterbi_42FQT_e.png).
+- **Giới hạn:** căn layout không cải thiện mô hình hay chứng minh nguyên nhân lỗi test. State 0–4 không được gán âm vị.
+
+## BT3-S07-02 — 08/12/2026 — Đơn vị 264 thuộc một HMM nguyên âm
+
+- **Trạng thái:** đã đối chiếu bảng grid và công thức tham số; chỉ sửa nhãn hình/tài liệu.
+- **Phạm vi:** D26/S5/M1, covariance diag; năm model nhận dạng năm nguyên âm.
+- **Số liệu:** `S × (2DM + M − 1) + (S − 1)` = **264/HMM** = 260 emission + 4 transition; **1.320/toàn hệ**. M=1 là một Gaussian/state, không có mixture weight tự do. Grid lưu 264 đúng đơn vị và được giữ nguyên.
+- **Bằng chứng:** `cv/grid_summary.csv`, `cv/MODEL_SELECTION_LOCK.json` của run `final_20261208`; [trade-off mới](assets/stage07_tradeoff_per_hmm.png).
+- **Giới hạn:** số tham số không tự suy ra accuracy; 27/27 candidate đủ điều kiện, nên chú thích `* ineligible` của heatmap cũ đã được bỏ ở [bản mới](assets/stage07_grid_heatmaps_eligible.png). Không dùng test để thay cấu hình.
+
+## BT3-S08-01 — 08/12/2026 — Winner giữ vị trí khi bỏ speaker khỏi OOF cố định
+
+- **Trạng thái:** đã quan sát, nghiên cứu sau chọn model (`exploratory_post_selection`); không phải validation độc lập mới.
+- **Phạm vi:** đọc lại 27 candidate/140 OOF/candidate, 108 checkpoint; đối chứng D13/26/39 ở S5/M1, S3/4/5 ở D26/M1 và M1/2/3 ở D26/S5.
+- **Số liệu:** D26/S5/M1 đúng 133/140, runner 131/140; với mỗi runner winner đúng riêng 4 và runner đúng riêng 2. Bỏ từng speaker khỏi bảng OOF còn 135 file, winner đứng riêng đầu 28/28 lần (128–130/135). Không retrain trong phép bỏ speaker.
+- **Bằng chứng:** `results/bt3/stage08/study_20261208/contrasts.csv`, `contrasts_by_sample.csv`, `speaker_sensitivity.csv`; [hình](assets/stage08_controlled_grid.png).
+- **Giới hạn:** hai file chênh không chứng minh ưu thế chắc chắn; không gọi phép này LOSO training hay so raw likelihood giữa D khác nhau.
+
+## BT3-S08-02 — 08/12/2026 — M3 fit train tốt nhưng validation không tăng đều
+
+- **Trạng thái:** bằng chứng phù hợp vấn đề tổng quát hóa; chưa chứng minh thiếu dữ liệu là nguyên nhân duy nhất.
+- **Phạm vi:** D26/S5/M1 so M3, 7/14/21 speaker fit lồng nhau, cùng 7 speaker validation/fold; 80 fit mới, 40 fit điểm 21 speaker reuse.
+- **Số liệu:** M1 validation 125/126/133 trên 140, M3 121/128/128; ở 14 speaker **M3 hơn hai file**, bác bỏ câu “M3 luôn kém ở mọi cỡ nhỏ” trong phạm vi này. M3 train accuracy và own-class log likelihood/frame tốt hơn, nhưng tại 21 speaker validation own-class likelihood/frame thấp hơn M1 (−38,577 so −38,054).
+- **Bằng chứng:** `learning_curves.csv`, `learning_fit_status.csv`, `same_D_train_validation_likelihood.csv`; [hình](assets/stage08_learning_curves.png).
+- **Giới hạn:** frame trong một WAV tương quan; min covariance/occupancy dương không đủ tự gọi overfit.
+
+## BT3-S08-03 — 08/12/2026 — Thử K-means init khác thật nhưng không cứu M3 ổn định
+
+- **Trạng thái:** đã bác bỏ trong ngân sách thử giả thuyết ba seed K-means này cải thiện bền vững; không loại trừ init khác.
+- **Phạm vi:** D26/S5/M3 và D39/S5/M3, ba seed 17/42/2026, K-means trong từng state từ train fold, 120 fit mới.
+- **Số liệu:** 40/40 tổ hợp D×fold×lớp có ba signature emission ban đầu khác nhau sau cộng qua mixture; D26 đúng 128/127/127 so C0 baseline 128, D39 124/123/127 so baseline 127. 120 fit dừng tolerance, 0 failure.
+- **Bằng chứng:** `initialization.csv`, `initialization_fit_status.csv`, `VERIFICATION.json`; [hình](assets/stage08_initialization.png).
+- **Giới hạn:** không chọn seed theo validation/test; kết quả không loại trừ phương pháp init hoặc regularization ngoài protocol.
+
+## BT3-S08-04 — 08/12/2026 — HMM nhạy thứ tự, GMM cùng ngân sách chỉ kém ba file
+
+- **Trạng thái:** đã quan sát trên CV train, không khẳng định nguyên nhân duy nhất của chênh lệch.
+- **Phạm vi:** HMM D26/S5/M1 và GMM D26/K5 đều năm Gaussian diag và 264 tham số/model; 20 fit GMM mới, bốn fold speaker. Probe HMM D13/D26 đảo/xáo hàng frame, không refit hoặc tính lại delta.
+- **Số liệu:** HMM 133/140, GMM 130/140; 5 file chỉ HMM đúng, 2 chỉ GMM đúng. HMM D26 đảo thứ tự còn 115/140, ba shuffle 116/119/122; D13 từ 130 còn 124/125/125/126. GMM score bất biến sai số tối đa 1,37×10⁻¹². Lần kiểm tra API đầu chặn 20 trường hợp trước fit vì nhầm `precisions_`; lỗi được giữ lại, bản sửa chạy đủ 20 fit.
+- **Bằng chứng:** `equal_budget.csv`, `equal_budget_paired.csv`, `order_sensitivity.csv`, `equal_budget_api_check_failed_equal_budget_fit_status.csv`; [hình equal-budget](assets/stage08_equal_budget.png), [hình order](assets/stage08_order_sensitivity.png).
+- **Giới hạn:** optimizer/topology/tiêu chí hội tụ HMM/GMM khác nhau; các shuffle một WAV không là mẫu độc lập.
+
+## BT3-S08-05 — 08/12/2026 — Ba lỗi test đã có cơ chế điểm, chưa có nguyên nhân âm học
+
+- **Trạng thái:** đã quan sát score từ **bundle cũ đã khóa**; nguyên nhân vật lý chưa giải thích được.
+- **Phạm vi:** ba lỗi test duy nhất, Forward prefix hai model (pred/true), hai Viterbi path và static13/delta13/start/transition/gain phần đường khác; không fit/chấm model mới trên test.
+- **Số liệu:** gap a→o 104,277 chủ yếu static +95,924; e→o 35,723 do đoạn cuối +70,557 vượt hai đoạn đầu/giữa âm; i→u 123,483 với static +197,540 và delta −71,059. Tổng decomposition khớp gap gốc sai số tối đa 1,14×10⁻¹². Cả 70 nhãn thật top-2 chỉ là mô tả, accuracy vẫn 67/70.
+- **Bằng chứng:** `error_decomposition.csv`, `error_forward_prefix.csv`, `error_time_segments.csv`, `test_ranks_descriptive.csv`; [hình](assets/stage08_three_errors.png).
+- **Giới hạn:** chênh hai path không phải causal feature importance; không suy bỏ delta sửa lỗi hoặc nhãn gốc sai. Test không dùng tạo ngưỡng hay model khác.

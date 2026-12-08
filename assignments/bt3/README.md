@@ -62,3 +62,35 @@ Kiểm tra nhất quán các artifact đã lưu mà **không fit hoặc chấm t
 ```
 
 Lượt kiểm tra sau cùng đã lưu kết quả ở `results/bt3/stage05_06/final_20261208/FINAL_VERIFICATION.json`; lệnh điều phối chạy lại trên cùng checkpoint đã reuse 108/108 job, không đổi lock, bundle hoặc bảng prediction.
+
+## Stage 07 — Hình và tài liệu bàn giao
+
+Xem [báo cáo bàn giao](STAGE07_HANDOFF_REPORT.md), [đoạn BT3 ghép báo cáo nhóm](docs/BT3_REPORT_READY.md), [dàn ý thuyết trình](docs/BT3_PRESENTATION_OUTLINE.md) và [danh mục hình](docs/BT3_FINAL_FIGURE_INDEX.md). Script dưới đây chỉ đọc bảng kết quả, WAV nguồn và config khóa để vẽ lại hình; không fit model hoặc chấm test lại:
+
+```powershell
+.\.venv\Scripts\python.exe -m assignments.bt3.stage07.plot_handoff --project-root .
+```
+
+Môi trường đã ghi trong `results/bt3/stage05_06/final_20261208/cv/environment.txt`: Python 3.11.9, NumPy 1.26.4, SciPy 1.17.1, scikit-learn 1.5.2, hmmlearn 0.3.3, Windows; một worker và các thư viện tính toán giới hạn một thread. Lệnh điều phối CV → retrain → test và lệnh inference một WAV ở phần trên. Inference chỉ cần WAV đầu vào, code, dependency và `retrain/final_bundle.joblib`; không cần train WAV, không gọi fit.
+
+`configs/vowel_split.csv` là manifest bắt buộc. Đường dẫn của nó trỏ đến `Dataset_vowels/NguyenAmHuanLuyen-16k/<speaker>/<vowel>.wav` và `Dataset_vowels/NguyenAmKiemThu-16k/<speaker>/<vowel>.wav` tại project root. Hai thư mục là dữ liệu do nhóm/giảng viên cung cấp, bị Git ignore; không lấy từ repo clone hoặc tự chia lại. Cần đặt đúng cấu trúc manifest và kiểm tra đủ 140 train/70 test nếu tái chạy từ đầu. Với clone không có `results/`, tạo `.venv` và cài dependency theo môi trường dự án, nhận dataset theo kênh nội bộ, rồi dùng run-id mới cho lệnh điều phối. Không được nhận là đã tái lập kết quả `final_20261208` nếu thiếu dataset, config, source version và môi trường tương ứng.
+
+`results/bt3/stage05_06/final_20261208/` chứa `cv/` (fold manifest, config, grid, lock, 108 checkpoint job), `retrain/` (bundle năm model, EM, verification), `test/` (70 prediction, metrics, confusion, năm path) và `FINAL_RUN_MANIFEST.json`. `results/bt3/stage07_handoff/handoff_20261208/` chứa hình phiên bản mới, hash nền và kiểm tra căn trục. Toàn bộ `results/`, `Dataset_vowels/`, `*.joblib` bị Git ignore; năm hình chọn lọc nhỏ được copy vào `docs/assets/` để dùng trong báo cáo. Bàn giao kết quả chạy cần chuyển riêng tối thiểu bundle, lock, best config, stage02 config, fold/manifest, bảng prediction/metric, verification, environment, figure checks và các hash/manifest; kiểm tra SHA trước khi sử dụng. Checkpoint CV chỉ cần nếu muốn resume đúng run và phải được chuyển riêng, không commit.
+
+Người tích hợp cần quyết định kênh chia sẻ dataset và artifact ngoài Git, cùng cách xử lý kiểm tra scope khi `.gitignore` của branch lệch `origin/main`. Phạm vi BT3 không sửa `.gitignore`, foundation hoặc tài liệu trạng thái cấp dự án.
+
+## Stage 08 — Nghiên cứu giải thích sau khóa
+
+[Báo cáo Stage08](docs/STAGE08_EXPLANATORY_STUDY_REPORT.md), [bốn câu chuyện](docs/BT3_EXPLANATORY_STORIES.md) và [danh mục hình](docs/STAGE08_FIGURE_INDEX.md) phân tích grid/checkpoint cũ, fit đối chứng **chỉ trên train/CV**, và giải thích ba lỗi test bằng **bundle đã khóa**. Run là `results/bt3/stage08/study_20261208/`, chứa protocol, 123 hash nguồn, bảng CSV, checkpoint và 11 hình; toàn bộ bị Git ignore. Các kết quả này có nhãn `exploratory_post_selection/post_test_research`, không thay lock, final bundle hoặc test chính thức 67/70.
+
+```powershell
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.retrospective
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.experiments
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.equal_budget_v2
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.order_probe
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.forensics
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.plots
+.\.venv\Scripts\python.exe -m assignments.bt3.stage08.verify
+```
+
+`equal_budget_v2` giữ lại lỗi kiểm tra API GMM ban đầu và chạy 20 fit thật bằng scikit-learn 1.5.2. Mỗi job có fingerprint và không dùng test trong model mới; dùng cùng môi trường/giới hạn thread đã ghi ở Stage05–06. Không mở thêm grid hay lấy seed thắng theo validation từ nghiên cứu này.
