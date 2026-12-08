@@ -1,6 +1,6 @@
-﻿# BT4 — Ngữ cảnh kỹ thuật và nhật ký
+# BT4 — Ngữ cảnh kỹ thuật và nhật ký
 
-Cập nhật 08/12/2026. [Notebook](../BAI4_NHAN_DANG_TU.ipynb) · [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>) · [Ý tưởng BT3](BAO_CAO_Y_TUONG_BT3.md)
+Cập nhật 08/12/2026. [Notebook](../BAI4_NHAN_DANG_TU.ipynb) · [Yêu cầu BT4](../../../docs/REQUIREMENTS_MATRIX.md#bt4---52-từ-rời-rạc-và-gmm-hmm-30) · [Tài liệu BT3](../../bt3/README.md)
 
 ## Phạm vi
 
@@ -62,11 +62,11 @@ Run `results_bt4/validation_20261208_final/` chứa `cv_results.csv`, `04_doi_ch
 
 | Nguồn | Mục dùng để tra |
 | --- | --- |
-| [Chapter 6](<../books/Chapter6_SPEECH SIGNAL PROCESSING_NKDuy.pdf>) | Tr. 8–13 khung ngắn, tr. 17–31 STE/MA/ZCR và tr. 33–54 F0, hài âm, FFT. |
-| [Lab miền thời gian](<../books/Hands-on lab on Speech Processing-Time-domain processing_2021.pdf>) | Tr. 1–11 cửa sổ, STE/ZCR, phân vùng hữu thanh/vô thanh/lặng. |
-| [Lab miền tần số](<../books/Hands-on lab on Speech Processing-Frequency-domain processing_2021.pdf>) | Tr. 1–6 STFT và độ phân giải, tr. 7–10 pitch và đỉnh hài. |
-| [IIT Guwahati](<../books/Short-Term Frequency Domain Processing of Speech_IIT GUWAHATI Virtual Lab.pdf>) | Tr. 1–7 phổ và STFT, tr. 7–18 ảnh hưởng cửa sổ và chiều dài khung. |
-| [Slide CMU](<../books/Spectrogram-Cepstrum-and Mel-Frequency Analysis_CMU.pdf>) | Slide 3–15 chuỗi phổ, 16–39 cepstrum và 40–49 Mel/MFCC. |
-| [CITA 2021](<../books/CITA_SoSanhPhuongPhapDuongBaoPhovaPhuongPhapAnhPhoTrongTimKiemAmNhac_NKDuy_2021.pdf>) | Mục 2, 3.1 và 3.2 về so khớp, K-means, đường bao phổ và ảnh phổ. |
-| [Luận văn formant](<../books/Luận văn_PHÂN TÍCH FORMANT CÁC NGUYÊN ÂM_PĐThiện_2021.pdf>) | Ch. I–III về phổ ngắn hạn, cepstrum và phân bố formant theo nhóm người. |
-| [CITA 2017](<../books/Paper_2017_CITA_Hoa_ĐiềuKhiểnBằngGiọngNói.pdf>) | Mục 2 và 4 về Forward, Viterbi, Baum–Welch, GMM-HMM mức từ, MFCC39, covariance chéo và dải state 3–7. |
+| Chapter 6 | Tr. 8–13 khung ngắn, tr. 17–31 STE/MA/ZCR và tr. 33–54 F0, hài âm, FFT. |
+| Lab miền thời gian | Tr. 1–11 cửa sổ, STE/ZCR, phân vùng hữu thanh/vô thanh/lặng. |
+| Lab miền tần số | Tr. 1–6 STFT và độ phân giải, tr. 7–10 pitch và đỉnh hài. |
+| IIT Guwahati | Tr. 1–7 phổ và STFT, tr. 7–18 ảnh hưởng cửa sổ và chiều dài khung. |
+| Slide CMU | Slide 3–15 chuỗi phổ, 16–39 cepstrum và 40–49 Mel/MFCC. |
+| CITA 2021 | Mục 2, 3.1 và 3.2 về so khớp, K-means, đường bao phổ và ảnh phổ. |
+| Luận văn formant | Ch. I–III về phổ ngắn hạn, cepstrum và phân bố formant theo nhóm người. |
+| CITA 2017 | Mục 2 và 4 về Forward, Viterbi, Baum–Welch, GMM-HMM mức từ, MFCC39, covariance chéo và dải state 3–7. |

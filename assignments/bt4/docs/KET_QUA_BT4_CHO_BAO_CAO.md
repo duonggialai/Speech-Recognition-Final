@@ -19,7 +19,7 @@ Chọn cấu hình kết hợp, tăng **2,12 điểm phần trăm** so với bas
 
 ## Kết quả với đặc trưng baseline
 
-Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/12 dành 15 phút cho nhóm làm đủ bốn bài và quy định không có mục demo định kỳ. Yêu cầu chạy test của BT4 vẫn áp dụng khi giảng viên cấp dữ liệu đầu buổi. [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>)
+Trình bày quy trình và kết quả đã xuất sẵn. Đề cập nhật 05/12 dành 15 phút cho nhóm làm đủ bốn bài và quy định không có mục demo định kỳ. Yêu cầu chạy test của BT4 vẫn áp dụng khi giảng viên cấp dữ liệu đầu buổi. [Yêu cầu BT4](../../../docs/REQUIREMENTS_MATRIX.md#bt4---52-từ-rời-rạc-và-gmm-hmm-30)
 
 ## Quy trình và kết quả
 
@@ -50,6 +50,6 @@ Lượt đầu lỗi ở Xóa (4 × 2, fold 1) và Chín (6 × 3, fold 3). Ở b
 
 ## Căn cứ cho phần phương pháp
 
-- STE và khung ngắn theo Chapter 6. Bài thực hành miền thời gian dùng cả STE/ZCR. Thực nghiệm BT4 trên đây chỉ sử dụng STE ở khâu cắt biên. [Chapter 6](<../books/Chapter6_SPEECH SIGNAL PROCESSING_NKDuy.pdf>) · [Lab miền thời gian](<../books/Hands-on lab on Speech Processing-Time-domain processing_2021.pdf>)
-- Phân tích phổ theo khung, cửa sổ và chuỗi Mel–log–cepstrum. Hình PCA dùng trung bình 13 chiều tĩnh của 80 WAV thuộc bốn nhãn để minh họa. GMM-HMM vẫn nhận chuỗi MFCC39 theo thời gian. [Lab miền tần số](<../books/Hands-on lab on Speech Processing-Frequency-domain processing_2021.pdf>) · [IIT Guwahati](<../books/Short-Term Frequency Domain Processing of Speech_IIT GUWAHATI Virtual Lab.pdf>) · [CMU](<../books/Spectrogram-Cepstrum-and Mel-Frequency Analysis_CMU.pdf>)
-- Dùng một GMM-HMM mỗi từ và covariance chéo. Baum–Welch học tham số, Forward chấm điểm nhãn, Viterbi xuất một đường state. Dải 3–7 state lấy từ thực nghiệm CITA 2017, dải 1–3 Gaussian lấy theo đề. [CITA 2017, mục 2 và 4](<../books/Paper_2017_CITA_Hoa_ĐiềuKhiểnBằngGiọngNói.pdf>)
+- STE và khung ngắn theo Chapter 6. Bài thực hành miền thời gian dùng cả STE/ZCR. Thực nghiệm BT4 trên đây chỉ sử dụng STE ở khâu cắt biên. Chapter 6 · Lab miền thời gian
+- Phân tích phổ theo khung, cửa sổ và chuỗi Mel–log–cepstrum. Hình PCA dùng trung bình 13 chiều tĩnh của 80 WAV thuộc bốn nhãn để minh họa. GMM-HMM vẫn nhận chuỗi MFCC39 theo thời gian. Lab miền tần số · IIT Guwahati · CMU
+- Dùng một GMM-HMM mỗi từ và covariance chéo. Baum–Welch học tham số, Forward chấm điểm nhãn, Viterbi xuất một đường state. Dải 3–7 state lấy từ thực nghiệm CITA 2017, dải 1–3 Gaussian lấy theo đề. CITA 2017, mục 2 và 4
