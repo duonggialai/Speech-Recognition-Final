@@ -45,6 +45,7 @@ class FeatureConfig:
     peak_fraction: float = 0.02
     center_log_energy: bool = False
     center_cepstra: bool = False
+    ma_refine_ms: int = 0
 
 
 @dataclass
@@ -183,8 +184,24 @@ def analyze(x, cfg):
     active = np.flatnonzero(energy >= threshold)
     padding = round(cfg.sample_rate * cfg.padding_ms / 1000)
     if cfg.endpoint == "ste":
-        onset = max(0, int(active[0]) * hop - padding)
-        offset = min(len(x), int(active[-1]) * hop + size + padding)
+        first, last = int(active[0]), int(active[-1])
+        if cfg.ma_refine_ms:
+            # Search only near the STE boundaries and retain the full core.
+            # Squaring mean magnitude puts the thresholds in power units.
+            ma_power = np.mean(np.abs(raw), axis=1) ** 2
+            ma_noise = np.median(np.r_[ma_power[:edge], ma_power[-edge:]])
+            ma_peak = ma_power.max()
+            ma_threshold = min(0.25 * ma_peak, max(5 * ma_noise, cfg.peak_fraction * ma_peak))
+            radius = round(cfg.ma_refine_ms / cfg.hop_ms)
+            nearby = np.flatnonzero(ma_power >= ma_threshold)
+            left = nearby[(nearby >= first - radius) & (nearby < first)]
+            right = nearby[(nearby > last) & (nearby <= last + radius)]
+            if left.size:
+                first = int(left[0])
+            if right.size:
+                last = int(right[-1])
+        onset = max(0, first * hop - padding)
+        offset = min(len(x), last * hop + size + padding)
     elif cfg.endpoint == "whole":
         onset, offset = 0, len(x)
     else:

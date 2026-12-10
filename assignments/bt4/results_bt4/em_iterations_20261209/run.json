@@ -1,0 +1,156 @@
+{
+  "seed": 42,
+  "states": 7,
+  "mixes": 2,
+  "max_iterations": 40,
+  "feature_source": "results_bt4\\cepstral_centering_20261209\\model_bt4.npz",
+  "train_manifest": "results_bt4\\cepstral_centering_20261209\\manifest_train.csv",
+  "split": [
+    {
+      "fold": 1,
+      "train_speakers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "validation_speakers": [
+        "E",
+        "J",
+        "O",
+        "T"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_speakers": [
+        "A",
+        "B",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "M",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "T"
+      ],
+      "validation_speakers": [
+        "D",
+        "I",
+        "N",
+        "S"
+      ]
+    },
+    {
+      "fold": 3,
+      "train_speakers": [
+        "A",
+        "B",
+        "D",
+        "E",
+        "F",
+        "G",
+        "I",
+        "J",
+        "K",
+        "L",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "C",
+        "H",
+        "M",
+        "R"
+      ]
+    },
+    {
+      "fold": 4,
+      "train_speakers": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "H",
+        "I",
+        "J",
+        "K",
+        "M",
+        "N",
+        "O",
+        "P",
+        "R",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "B",
+        "G",
+        "L",
+        "Q"
+      ]
+    },
+    {
+      "fold": 5,
+      "train_speakers": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "G",
+        "H",
+        "I",
+        "J",
+        "L",
+        "M",
+        "N",
+        "O",
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "A",
+        "F",
+        "K",
+        "P"
+      ]
+    }
+  ],
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "hmmlearn": "0.3.3",
+    "scikit-learn": "1.9.1"
+  },
+  "stop_reasons": {
+    "tolerance": 202,
+    "iteration_limit": 58
+  }
+}

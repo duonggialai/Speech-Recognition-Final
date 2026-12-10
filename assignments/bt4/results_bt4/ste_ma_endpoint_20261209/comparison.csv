@@ -1,0 +1,4 @@
+﻿radius_ms,correct,total,accuracy,boundary_changes,fixed,regressed,speaker_I
+0,871,1040,0.8375,0,0,0,14
+40,877,1040,0.8432692307692308,230,23,17,16
+80,873,1040,0.8394230769230769,235,20,18,16

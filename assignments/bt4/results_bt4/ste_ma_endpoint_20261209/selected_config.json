@@ -1,0 +1,21 @@
+{
+  "states": 7,
+  "mixes": 2,
+  "seed": 42,
+  "em_max_iterations": 20,
+  "feature_config": {
+    "endpoint": "ste",
+    "sample_rate": 16000,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fft_size": 512,
+    "mel_bands": 40,
+    "padding_ms": 45,
+    "peak_fraction": 0.005,
+    "center_log_energy": true,
+    "center_cepstra": true,
+    "ma_refine_ms": 40
+  },
+  "validation_correct": 877,
+  "validation_total": 1040
+}

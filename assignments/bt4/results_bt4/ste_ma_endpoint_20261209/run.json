@@ -1,0 +1,193 @@
+{
+  "seed": 42,
+  "states": 7,
+  "mixes": 2,
+  "max_iterations": 20,
+  "baseline": "results_bt4\\cepstral_centering_20261209\\predictions.csv",
+  "train_manifest": "results_bt4\\cepstral_centering_20261209\\manifest_train.csv",
+  "features": {
+    "0": {
+      "endpoint": "ste",
+      "sample_rate": 16000,
+      "frame_ms": 25,
+      "hop_ms": 10,
+      "fft_size": 512,
+      "mel_bands": 40,
+      "padding_ms": 45,
+      "peak_fraction": 0.005,
+      "center_log_energy": true,
+      "center_cepstra": true,
+      "ma_refine_ms": 0
+    },
+    "40": {
+      "endpoint": "ste",
+      "sample_rate": 16000,
+      "frame_ms": 25,
+      "hop_ms": 10,
+      "fft_size": 512,
+      "mel_bands": 40,
+      "padding_ms": 45,
+      "peak_fraction": 0.005,
+      "center_log_energy": true,
+      "center_cepstra": true,
+      "ma_refine_ms": 40
+    },
+    "80": {
+      "endpoint": "ste",
+      "sample_rate": 16000,
+      "frame_ms": 25,
+      "hop_ms": 10,
+      "fft_size": 512,
+      "mel_bands": 40,
+      "padding_ms": 45,
+      "peak_fraction": 0.005,
+      "center_log_energy": true,
+      "center_cepstra": true,
+      "ma_refine_ms": 80
+    }
+  },
+  "split": [
+    {
+      "fold": 1,
+      "train_speakers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F",
+        "G",
+        "H",
+        "I",
+        "K",
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "validation_speakers": [
+        "E",
+        "J",
+        "O",
+        "T"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_speakers": [
+        "A",
+        "B",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "M",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "T"
+      ],
+      "validation_speakers": [
+        "D",
+        "I",
+        "N",
+        "S"
+      ]
+    },
+    {
+      "fold": 3,
+      "train_speakers": [
+        "A",
+        "B",
+        "D",
+        "E",
+        "F",
+        "G",
+        "I",
+        "J",
+        "K",
+        "L",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "C",
+        "H",
+        "M",
+        "R"
+      ]
+    },
+    {
+      "fold": 4,
+      "train_speakers": [
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "H",
+        "I",
+        "J",
+        "K",
+        "M",
+        "N",
+        "O",
+        "P",
+        "R",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "B",
+        "G",
+        "L",
+        "Q"
+      ]
+    },
+    {
+      "fold": 5,
+      "train_speakers": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "G",
+        "H",
+        "I",
+        "J",
+        "L",
+        "M",
+        "N",
+        "O",
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "validation_speakers": [
+        "A",
+        "F",
+        "K",
+        "P"
+      ]
+    }
+  ],
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.5.5",
+    "hmmlearn": "0.3.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  }
+}

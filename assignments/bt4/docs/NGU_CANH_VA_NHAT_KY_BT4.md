@@ -1,6 +1,6 @@
-# BT4 — Ngữ cảnh kỹ thuật và nhật ký
+﻿# BT4 — Ngữ cảnh kỹ thuật và nhật ký
 
-Cập nhật 08/12/2026. [Notebook](../BAI4_NHAN_DANG_TU.ipynb) · [Yêu cầu BT4](../../../docs/REQUIREMENTS_MATRIX.md#bt4---52-từ-rời-rạc-và-gmm-hmm-30) · [Tài liệu BT3](../../bt3/README.md)
+Cập nhật 08/12/2026. [Notebook](../BAI4_NHAN_DANG_TU.ipynb) · [Đề thi](<K23KTMT_Yêu cầu bài thi CK_Phân tích phổ và nhận dạng tiếng nói.docx.md>) · [Ý tưởng BT3](BAO_CAO_Y_TUONG_BT3.md)
 
 ## Phạm vi
 
@@ -51,9 +51,13 @@ Cài thư viện bằng `python -m pip install -r requirements-bt4.txt`. Noteboo
 | 08/12 | Chạy lại ô test trên toàn bộ fold 1 với model 7 state × 2 mix lưu từ 16 người train của fold. Giữ riêng E, J, O, T. | Đúng 172/208 (82,69%), sai 36, lỗi xử lý 0. Điểm và nhãn của 208 WAV khớp lần CV. Đã kiểm tra tổng ma trận 52×52 và 5 chuỗi Viterbi. Kết quả trong `results_bt4/kiem_thu_fold1_20261208/`. |
 | 08/12 | Bước M của EM chia cho số frame hiệu dụng gần 0 trong hai cấu hình lỗi. | Giữ mean và covariance vòng trước khi số frame hiệu dụng ≤ 10⁻¹². Giữ hàng transition trước nếu state thiếu dữ liệu chuyển tiếp. Chạy lại 5 fold. 4 × 2 đạt 826/1.040 (79,42%) và 6 × 3 đạt 814/1.040 (78,27%). 7 × 2 khớp toàn bộ 1.040 dự đoán và điểm số. Kết quả ở `results_bt4/em_occupancy_20261208/`. |
 | 08/12 | Thử nới biên để giữ phần âm yếu và định tâm log-energy để giảm ảnh hưởng mức thu. | Cùng 5 fold, 7 × 2. Baseline 837/1.040, nới biên 854/1.040, định tâm 831/1.040, kết hợp 859/1.040. Chọn kết hợp. Ngưỡng theo đỉnh 0,5%, đệm 45 ms, định tâm log-energy trước khi tính delta. Kết quả ở `results_bt4/feature_ablation_20261208/`. |
-
 | 09/12 | Thử định tâm C1–C12 theo từng WAV để giảm khác biệt phổ trung bình giữa bản thu. | Cùng 5 fold và 7 × 2, tăng 859 → 871/1.040 (83,75%). Người I tăng 11 → 14/52. Giữ thay đổi, retrain và kiểm tra nạp model. |
 | 09/12 | Một WAV sai tên hoặc mã từ làm dừng cả tập test. | Ghi lỗi từng WAV, giữ trong mẫu số và tiếp tục xử lý các WAV hợp lệ. Đã kiểm tra 2 WAV hợp lệ, 2 tên/mã lỗi và 1 WAV hỏng. |
+
+| 09/12 | Thử dùng số frame sau cắt biên làm điểm phụ cho từng từ. | Ước lượng log-duration từ train-fold. Baseline đạt 871/1.040, phương án có trọng số tốt nhất đạt 869/1.040. Giữ Forward nguyên bản. |
+| 09/12 | 48/52 mô hình retrain chạm giới hạn 20 vòng EM. | Chạy đối chứng 40 vòng trên cùng 5 fold: 872/1.040, thêm 1 WAV đúng. Giữ ngân sách 20 vòng cho model hiện tại. |
+
+| 09/12 | STE nhấn mạnh đỉnh mạnh. Thử dùng thêm MA ở sát hai biên để giữ tín hiệu yếu. | Cùng 5 fold, MFCC39, 7 × 2. Baseline 871/1.040, tìm trong 40 ms được 877/1.040, tìm trong 80 ms được 873/1.040. Chọn 40 ms và retrain. Hình và CSV trong `results_bt4/ste_ma_endpoint_20261209/`. |
 
 Mẫu ghi run `ngày / hiện tượng + WAV / thay đổi + lý do / fold + seed / trước → sau / bảng hoặc hình / quyết định`.
 
@@ -65,11 +69,11 @@ Run `results_bt4/validation_20261208_final/` chứa `cv_results.csv`, `04_doi_ch
 
 | Nguồn | Mục dùng để tra |
 | --- | --- |
-| Chapter 6 | Tr. 8–13 khung ngắn, tr. 17–31 STE/MA/ZCR và tr. 33–54 F0, hài âm, FFT. |
-| Lab miền thời gian | Tr. 1–11 cửa sổ, STE/ZCR, phân vùng hữu thanh/vô thanh/lặng. |
-| Lab miền tần số | Tr. 1–6 STFT và độ phân giải, tr. 7–10 pitch và đỉnh hài. |
-| IIT Guwahati | Tr. 1–7 phổ và STFT, tr. 7–18 ảnh hưởng cửa sổ và chiều dài khung. |
-| Slide CMU | Slide 3–15 chuỗi phổ, 16–39 cepstrum và 40–49 Mel/MFCC. |
-| CITA 2021 | Mục 2, 3.1 và 3.2 về so khớp, K-means, đường bao phổ và ảnh phổ. |
-| Luận văn formant | Ch. I–III về phổ ngắn hạn, cepstrum và phân bố formant theo nhóm người. |
-| CITA 2017 | Mục 2 và 4 về Forward, Viterbi, Baum–Welch, GMM-HMM mức từ, MFCC39, covariance chéo và dải state 3–7. |
+| [Chapter 6](<../books/Chapter6_SPEECH SIGNAL PROCESSING_NKDuy.pdf>) | Tr. 8–13 khung ngắn, tr. 17–31 STE/MA/ZCR và tr. 33–54 F0, hài âm, FFT. |
+| [Lab miền thời gian](<../books/Hands-on lab on Speech Processing-Time-domain processing_2021.pdf>) | Tr. 1–11 cửa sổ, STE/ZCR, phân vùng hữu thanh/vô thanh/lặng. |
+| [Lab miền tần số](<../books/Hands-on lab on Speech Processing-Frequency-domain processing_2021.pdf>) | Tr. 1–6 STFT và độ phân giải, tr. 7–10 pitch và đỉnh hài. |
+| [IIT Guwahati](<../books/Short-Term Frequency Domain Processing of Speech_IIT GUWAHATI Virtual Lab.pdf>) | Tr. 1–7 phổ và STFT, tr. 7–18 ảnh hưởng cửa sổ và chiều dài khung. |
+| [Slide CMU](<../books/Spectrogram-Cepstrum-and Mel-Frequency Analysis_CMU.pdf>) | Slide 3–15 chuỗi phổ, 16–39 cepstrum và 40–49 Mel/MFCC. |
+| [CITA 2021](<../books/CITA_SoSanhPhuongPhapDuongBaoPhovaPhuongPhapAnhPhoTrongTimKiemAmNhac_NKDuy_2021.pdf>) | Mục 2, 3.1 và 3.2 về so khớp, K-means, đường bao phổ và ảnh phổ. |
+| [Luận văn formant](<../books/Luận văn_PHÂN TÍCH FORMANT CÁC NGUYÊN ÂM_PĐThiện_2021.pdf>) | Ch. I–III về phổ ngắn hạn, cepstrum và phân bố formant theo nhóm người. |
+| [CITA 2017](<../books/Paper_2017_CITA_Hoa_ĐiềuKhiểnBằngGiọngNói.pdf>) | Mục 2 và 4 về Forward, Viterbi, Baum–Welch, GMM-HMM mức từ, MFCC39, covariance chéo và dải state 3–7. |
