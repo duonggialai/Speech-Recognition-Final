@@ -1,5 +1,14 @@
 # Hình cho slide và báo cáo BT4
 
+## Hình trực quan cho model chốt 84,33%
+
+- Các hình quy trình đã nhúng trong [báo cáo BT4](BAO_CAO_BT4.md). [Sơ đồ toàn pipeline](../results_bt4/ste_ma_endpoint_20261209/visualization/report/01_pipeline_bt4.png) · [Waveform, STE và MA trên I24](../results_bt4/ste_ma_endpoint_20261209/visualization/report/02_ste_ma_tung_buoc.png) · [Hamming, FFT, log-Mel và MFCC39 trên A08](../results_bt4/ste_ma_endpoint_20261209/visualization/report/03_mfcc39_tung_buoc.png) · [Các mốc accuracy](../results_bt4/ste_ma_endpoint_20261209/visualization/report/04_moc_cai_tien_accuracy.png)
+- Log-likelihood EM của 52 mô hình khi retrain với STE + MA 40 ms. Có 4 mô hình dừng do đạt dung sai, 48 mô hình tới giới hạn 20 vòng. [EM 01](../results_bt4/ste_ma_endpoint_20261209/visualization/em_01.png) · [EM 02](../results_bt4/ste_ma_endpoint_20261209/visualization/em_02.png) · [EM 03](../results_bt4/ste_ma_endpoint_20261209/visualization/em_03.png) · [EM 04](../results_bt4/ste_ma_endpoint_20261209/visualization/em_04.png) · [EM 05](../results_bt4/ste_ma_endpoint_20261209/visualization/em_05.png)
+- Hai trọng số Gaussian ở từng state của **Xóa** và **Chín** qua các vòng EM. Chạy lại hai lượt fit với seed và scaler đã lưu, đối chiếu log-likelihood và trọng số cuối với model chốt. Hình theo dõi trọng số, một phần của tham số GMM. [Đồ thị trọng số](../results_bt4/ste_ma_endpoint_20261209/visualization/gmm_weights_xoa_chin.png) · [CSV](../results_bt4/ste_ma_endpoint_20261209/visualization/gmm_weights_xoa_chin.csv)
+- PCA của 80 WAV thuộc bốn nhãn **A, O, Xóa, Chín**. Mỗi điểm là một WAV, mô tả bằng độ lệch chuẩn theo thời gian của 13 hệ số tĩnh. Dùng độ lệch chuẩn vì bước định tâm theo WAV đưa giá trị trung bình về 0. Hình minh họa mức chồng lấp trong phép chiếu. Bộ nhận dạng vẫn dùng chuỗi MFCC39. [PCA 2D bản chốt](../results_bt4/ste_ma_endpoint_20261209/visualization/pca_4_tu.png)
+
+## Bộ hình quy trình trước khi bổ sung MA
+
 **Kết quả đã chọn** · MFCC39 + GMM-HMM, 7 state × 2 Gaussian, **871/1.040 (83,75%)** trên 5 fold theo người nói. Mỗi fold fit trên 16 người và validation trên 4 người. Bộ test chính thức chờ giảng viên cấp.
 
 [Xem nhanh toàn bộ hình](../results_bt4/hinh_bao_cao_20261209/00_xem_nhanh.jpg) · [Thư mục ảnh gốc](../results_bt4/hinh_bao_cao_20261209/) · [Bảng số liệu và đối chứng](KET_QUA_BT4_CHO_BAO_CAO.md)

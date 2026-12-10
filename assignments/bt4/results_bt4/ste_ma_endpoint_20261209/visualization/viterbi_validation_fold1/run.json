@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "source_config": "../../selected_config.json",
+  "reference_predictions": "../../predictions.csv",
+  "fold": 1,
+  "correct": 179,
+  "total": 208,
+  "train_speakers": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "F",
+    "G",
+    "H",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "P",
+    "Q",
+    "R",
+    "S"
+  ],
+  "validation_speakers": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "sample_names": [
+    "T08.wav",
+    "E29.wav",
+    "E07.wav",
+    "T34.wav",
+    "J19.wav"
+  ]
+}
