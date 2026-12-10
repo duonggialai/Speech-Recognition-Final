@@ -197,20 +197,15 @@ Sau khi khóa cấu hình, huấn luyện lại **52 mô hình trên toàn bộ 
 | --- | --- |
 | [5 trang log-likelihood EM](HINH_SLIDE_BT4.md#hình-trực-quan-cho-model-chốt-8433) | Một panel cho mỗi từ. Xem mức tăng và đoạn cuối của log-likelihood theo vòng. |
 | [Trọng số Gaussian theo state](../results_bt4/ste_ma_endpoint_20261209/visualization/gmm_weights_xoa_chin.png) | Hai từ Xóa và Chín, mỗi từ 7 state. Mỗi panel ghi hai trọng số Gaussian theo vòng EM. Hai lượt fit được chạy lại và kiểm tra khớp log-likelihood và trọng số cuối với model đã lưu. |
-| [PCA 2D](../results_bt4/ste_ma_endpoint_20261209/visualization/pca_4_tu.png) | 80 WAV của A, O, Xóa, Chín. Mỗi WAV được biểu diễn bằng độ lệch chuẩn theo thời gian của 13 hệ số tĩnh rồi chiếu xuống 2D. Hình cho thấy mức chồng lấp trong phép chiếu. |
 | [Năm ví dụ Viterbi](../results_bt4/ste_ma_endpoint_20261209/visualization/viterbi_validation_fold1/) | Năm WAV chọn ngẫu nhiên bằng seed 42 từ fold 1 của bản chốt. Huấn luyện lại trên 16 người thuộc phần fit và đối chiếu toàn bộ 208 nhãn, điểm Forward với lần CV đã lưu. |
 
 ![Log-likelihood qua từng vòng EM của 12 từ đầu tiên](../results_bt4/ste_ma_endpoint_20261209/visualization/em_01.png)
 
 *Hình 10. Một trang đại diện trong bộ đồ thị EM của 52 mô hình ở cấu hình chốt. Mỗi ô ứng với một từ.*
 
-![PCA hai chiều của A, O, Xóa và Chín](../results_bt4/ste_ma_endpoint_20261209/visualization/pca_4_tu.png)
-
-*Hình 11. Mỗi chấm biểu diễn một WAV. Hai trục giải thích lần lượt 24,51% và 14,17% phương sai của các vector tóm tắt. HMM chấm điểm trên chuỗi MFCC39 đầy đủ.*
-
 ![Viterbi của mẫu T08.wav thuộc validation fold 1](../results_bt4/ste_ma_endpoint_20261209/visualization/viterbi_validation_fold1/viterbi_01_T08.png)
 
-*Hình 12. Waveform, MFCC39 và đường state Viterbi của T08.wav trong fold 1. Các mẫu còn lại nằm trong thư mục hình.*
+*Hình 11. Waveform, MFCC39 và đường state Viterbi của T08.wav trong fold 1. Các mẫu còn lại nằm trong thư mục hình.*
 
 ### 5.4. Kiểm thử chính thức
 
@@ -258,7 +253,7 @@ Run MA đã lưu dùng Python **3.12.14**, NumPy **2.5.5**, SciPy **1.18.1**, sc
 | Cấu hình tối ưu và retrain trên toàn tập train | Đã lưu bộ 52 mô hình ở Mục 5.3. |
 | Accuracy, ma trận nhầm lẫn và dự đoán từng file | Có kết quả validation ở Mục 5.1–5.2. Kết quả test chính thức chờ tập test của giảng viên. |
 | Viterbi cho 5 mẫu ngẫu nhiên trong tập kiểm thử | Đã kiểm tra quy trình và có 5 ví dụ trên validation. Mục 5.4 dành cho 5 mẫu của tập test chính thức. |
-| Minh họa hội tụ EM, GMM và phân bố từ trong 2D | Đã có hình và hướng dẫn đọc ở Mục 5.3. |
+| Minh họa hội tụ EM và trọng số Gaussian theo state | Đã có hình và hướng dẫn đọc ở Mục 5.3. |
 
 ### 6.4. Tệp kết quả và mã nguồn
 
@@ -279,7 +274,7 @@ Chuỗi **STE + MA → MFCC39 → GMM-HMM** đạt **84,33%** trên 5 fold valid
 | --- | --- | --- |
 | 07–08/12/2026 | Kiểm kê dữ liệu, xây dựng pipeline và lưới cấu hình, xử lý lỗi EM. | 1.040 WAV, 15 cấu hình, mốc baseline 7 × 2 đạt 80,48%. |
 | 09/12/2026 | Đối chứng ngưỡng STE, định tâm đặc trưng, độ dài, ngân sách EM và nới biên bằng MA. | Chốt STE + MA 40 ms, đạt 877/1.040. Retrain và xác minh bundle. |
-| 11/12/2026 | Tổng hợp theo khung báo cáo BT1–BT2 và chạy lại Viterbi của bản chốt trên fold 1. | Khớp 208 dự đoán và điểm Forward đã lưu, 179 WAV đúng. Có 5 hình Viterbi validation cùng hình EM, GMM và PCA. Mục 5.4 chờ test chính thức. |
+| 11/12/2026 | Tổng hợp theo khung báo cáo BT1–BT2 và chạy lại Viterbi của bản chốt trên fold 1. | Khớp 208 dự đoán và điểm Forward đã lưu, 179 WAV đúng. Có 5 hình Viterbi validation cùng hình EM và GMM. Mục 5.4 chờ test chính thức. |
 | 11/12/2026 | Nhúng hình ngay tại các bước xử lý và thực nghiệm. | Có sơ đồ pipeline, hình STE/MA của I24, hình MFCC39 của A08 và biểu đồ các mốc accuracy từ dữ liệu đã lưu. |
 | 11/12/2026 | Đối chiếu phần phân tích kết quả và kiểm thử với báo cáo BT1–BT2. | Thêm bảng và biểu đồ đủ 52 từ, ca sửa được và ca phát sinh lỗi, kiểm tra chấm điểm theo lô và bảng đối chiếu đầu ra theo đề. |
 
