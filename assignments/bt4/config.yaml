@@ -15,6 +15,7 @@ region:
   use: full_detected_word
   peak_fraction: 0.005
   padding_ms: 45
+  ma_refine_ms: 40
 
 features:
   dimensions: 39
