@@ -743,7 +743,7 @@ def run_bt1(
     project_root: str | Path,
     config_path: str | Path = "assignments/bt1/config.yaml",
     *,
-    output_root: str | Path = "results/bt1",
+    output_root: str | Path = "assignments/bt1/results",
     run_id: str | None = None,
     n_ffts: Sequence[int] | None = None,
     pre_emphasis: float | None = None,
@@ -802,7 +802,7 @@ def run_bt1(
     output_base = Path(output_root)
     if not output_base.is_absolute():
         output_base = root / output_base
-    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S")
+    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     run_dir = output_base / resolved_run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     log_path = run_dir / "logs" / "run.log"

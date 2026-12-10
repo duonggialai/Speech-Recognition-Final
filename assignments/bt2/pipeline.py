@@ -1170,7 +1170,7 @@ def run_bt2(
     project_root: str | Path,
     config_path: str | Path = "assignments/bt2/config.yaml",
     *,
-    output_root: str | Path = "results/bt2",
+    output_root: str | Path = "assignments/bt2/results",
     run_id: str | None = None,
     mode: str = "baseline",
 ) -> Path:
@@ -1189,7 +1189,7 @@ def run_bt2(
     output_base = Path(output_root)
     if not output_base.is_absolute():
         output_base = root / output_base
-    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S")
+    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     run_dir = output_base / resolved_run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     log_path = run_dir / "logs" / "run.log"
@@ -1327,7 +1327,7 @@ def run_bt2_baseline(
     project_root: str | Path,
     config_path: str | Path = "assignments/bt2/config.yaml",
     *,
-    output_root: str | Path = "results/bt2",
+    output_root: str | Path = "assignments/bt2/results",
     run_id: str | None = None,
 ) -> Path:
     """Alias for the basic BT2 baseline run."""
@@ -1345,7 +1345,7 @@ def run_bt2_advanced(
     project_root: str | Path,
     config_path: str | Path = "assignments/bt2/config.yaml",
     *,
-    output_root: str | Path = "results/bt2",
+    output_root: str | Path = "assignments/bt2/results",
     run_id: str | None = None,
 ) -> Path:
     """Run baseline plus all official advanced K-means configurations."""

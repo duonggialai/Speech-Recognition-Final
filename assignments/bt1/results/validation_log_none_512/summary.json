@@ -1,0 +1,19 @@
+{
+  "run_id": "validation_log_none_512",
+  "selection_data": "train-only GroupKFold by speaker_id",
+  "n_fft": 512,
+  "magnitude_transform": "log1p",
+  "best_normalization": "none",
+  "results": [
+    {
+      "magnitude_transform": "log1p",
+      "normalization": "none",
+      "n_fft": 512,
+      "n_folds": 5,
+      "mean_accuracy": 0.8186666666666668,
+      "std_accuracy": 0.1295633693088701,
+      "min_accuracy": 0.64,
+      "max_accuracy": 0.9666666666666667
+    }
+  ]
+}

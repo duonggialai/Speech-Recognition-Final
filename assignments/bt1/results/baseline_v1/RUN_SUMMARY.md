@@ -1,0 +1,26 @@
+# BT1 baseline run
+
+- Status: PASS
+- Dataset: train={'files': 140, 'speakers': 28, 'labels': {'a': 28, 'e': 28, 'i': 28, 'o': 28, 'u': 28}, 'failed': 0}, test={'files': 70, 'speakers': 14, 'labels': {'a': 14, 'e': 14, 'i': 14, 'o': 14, 'u': 14}, 'failed': 0}
+- Failed-file policy: failed test files count as incorrect
+- Model selection note: best N_FFT is reported only because the exam explicitly requires comparison of all three required FFT sizes.
+
+## Accuracy
+
+| N_FFT | Correct | Success | Failed | Expected | Accuracy |
+|---:|---:|---:|---:|---:|---:|
+| 512 | 56 | 70 | 0 | 70 | 0.800000 |
+| 1024 | 56 | 70 | 0 | 70 | 0.800000 |
+| 2048 | 56 | 70 | 0 | 70 | 0.800000 |
+
+## Best required configuration: N_FFT=512
+
+| Label | Correct | Expected | Failed | Accuracy | Most confused with | Count |
+|---|---:|---:|---:|---:|---|---:|
+| /a/ | 12 | 14 | 0 | 0.857143 | i | 1 |
+| /e/ | 12 | 14 | 0 | 0.857143 | o | 2 |
+| /i/ | 13 | 14 | 0 | 0.928571 | u | 1 |
+| /o/ | 10 | 14 | 0 | 0.714286 | a | 2 |
+| /u/ | 9 | 14 | 0 | 0.642857 | i | 5 |
+
+The confusion matrix counts successful predictions only; failed files remain in the accuracy denominator and are listed in predictions.csv.

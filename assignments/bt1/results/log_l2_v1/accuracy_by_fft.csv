@@ -1,0 +1,4 @@
+n_fft,n_correct,n_success,n_failed,n_expected,accuracy,train_frame_min,train_frame_max,test_frame_min,test_frame_max
+512,63,70,0,70,0.9,3,13,6,12
+1024,63,70,0,70,0.9,3,13,6,12
+2048,63,70,0,70,0.9,3,13,6,12

@@ -1,0 +1,52 @@
+{
+  "labels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "confusion_matrix": [
+    [
+      12,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      13,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      13,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      13,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      14
+    ]
+  ],
+  "n_expected": 70,
+  "n_success": 70,
+  "n_failed": 0,
+  "n_correct": 65,
+  "accuracy": 0.9285714285714286,
+  "failed_policy": "failed files count as incorrect"
+}

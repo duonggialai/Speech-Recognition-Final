@@ -1,0 +1,49 @@
+{
+  "task": "bt1",
+  "run_id": "smoothing5_log_l2_v1",
+  "status": "PASS",
+  "best_n_fft": 1024,
+  "best_accuracy": 0.9,
+  "pre_emphasis": 0.0,
+  "magnitude_transform": "log1p",
+  "frequency_smoothing_bins": 5,
+  "normalization": "l2",
+  "results": [
+    {
+      "n_fft": 512,
+      "n_correct": 62,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.8857142857142857,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    },
+    {
+      "n_fft": 1024,
+      "n_correct": 63,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.9,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    },
+    {
+      "n_fft": 2048,
+      "n_correct": 63,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.9,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    }
+  ]
+}

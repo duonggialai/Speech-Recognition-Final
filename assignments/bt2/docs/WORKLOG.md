@@ -37,6 +37,13 @@
 
 ## Mẫu lần làm việc tiếp theo
 
+## 09/12/2026 - Minh họa không gian MFCC hai chiều
+
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt2\visualize_2d.py`.
+- Đọc 140 vector MFCC train từ `advanced_kmeans_v1`; vẽ C1–C2 với năm prototype baseline và mười centroid K=2.
+- Xuất PNG và CSV tọa độ trong `docs/assets/`; không thay đổi model, prediction hay accuracy.
+- Centroid fit từ frame riêng lẻ; chấm train trên hình là vector trung bình của file, nên hình chỉ minh họa vị trí tương đối trong 2/13 chiều.
+
 - Thời gian:
 - Commit trước khi chạy:
 - Mục tiêu:
@@ -45,3 +52,15 @@
 - Vấn đề phát hiện:
 - Thay đổi thực hiện:
 - Việc tiếp theo:
+
+## 10/12/2026 - Chuyển nơi lưu các run BT2
+
+- Hai run `baseline_v1` và `advanced_kmeans_v1` được đưa từ `results/bt2/` vào `assignments/bt2/results/`.
+- Cấu hình mặc định của `run.py`, pipeline và script minh họa 2D đã đổi theo đường dẫn mới.
+- Các dòng cũ của nhật ký giữ nguyên để thể hiện đường dẫn tại thời điểm từng thí nghiệm được chạy.
+
+## 10/12/2026 - Hình kết quả cho từng phiên bản BT2
+
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt2\plot_results.py`.
+- Tạo hình baseline và hình K-means từ CSV/JSON đã lưu: năm vector MFCC, accuracy K=1–5, confusion matrix và bảng đúng/sai của 14 người test.
+- Thêm hình năm cấu hình tâm cụm /a/ theo K=1–5 và minh họa phân đoạn STE của run baseline. Không fit K-means hay thay đổi prediction.

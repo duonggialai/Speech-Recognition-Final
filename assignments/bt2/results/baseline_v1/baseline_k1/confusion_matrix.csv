@@ -1,0 +1,6 @@
+true_label,predicted_a,predicted_e,predicted_i,predicted_o,predicted_u
+a,13,0,0,1,0
+e,0,12,1,1,0
+i,0,1,11,0,2
+o,5,1,0,8,0
+u,0,0,0,2,12

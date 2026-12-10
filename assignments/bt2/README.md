@@ -41,6 +41,7 @@ bt2/
 ├── config.yaml
 ├── pipeline.py
 ├── run.py
+├── results/              # mỗi lần chạy tạo một thư mục run_id mới
 ├── tests/
 └── docs/
 ```
@@ -48,13 +49,13 @@ bt2/
 Chạy baseline:
 
 ```powershell
-.\.venv\Scripts\python.exe assignments\bt2\run.py --run-id baseline_v1
+.\.venv\Scripts\python.exe assignments\bt2\run.py
 ```
 
 Chạy đầy đủ phần nâng cao:
 
 ```powershell
-.\.venv\Scripts\python.exe assignments\bt2\run.py --mode advanced --run-id advanced_kmeans_v1
+.\.venv\Scripts\python.exe assignments\bt2\run.py --mode advanced
 ```
 
 Chạy test:
@@ -63,7 +64,23 @@ Chạy test:
 .\.venv\Scripts\python.exe -m pytest assignments\bt2\tests -q
 ```
 
-Output nằm tại `results/bt2/<run_id>/`. Run nâng cao gồm:
+Tạo hình theo phong cách slide từ các run đã lưu, không huấn luyện lại:
+
+```powershell
+.\.venv\Scripts\python.exe assignments\bt2\plot_results.py
+```
+
+Mỗi run có `slide_figures/slide_overview.png` với prototype MFCC, ma trận nhầm lẫn và đúng/sai theo người nói. Run nâng cao còn có `slide_figures/vowel_a_centroids_k1_to_k5.png`, tương ứng hình các tâm cụm /a/ theo K trong slide. Với run mới, dùng `--run-id <tên_run_mới>` để chỉ tạo hình cho run đó.
+
+Vẽ minh họa 2D từ 140 vector MFCC train, năm prototype baseline và mười centroid K=2:
+
+```powershell
+.\.venv\Scripts\python.exe assignments\bt2\visualize_2d.py
+```
+
+Hình và tọa độ CSV nằm trong `docs/assets/train_2d_advanced_kmeans_v1_mfcc1_2.*`. Hai chiều C1–C2 chỉ dùng để trình bày; nhận dạng dùng đủ 13 chiều. Centroid K-means được fit trên các frame, còn mỗi chấm train trong hình là trung bình frame của một file.
+
+Output mới nằm tại `assignments/bt2/results/<run_id>/`. Không truyền `--run-id` sẽ tự tạo tên theo thời gian; nếu đặt tên thủ công, dùng tên mới cho mỗi lần chạy. Chương trình không ghi đè thư mục đã tồn tại. Run nâng cao gồm:
 
 - `baseline_k1/`: mốc đối chứng một prototype/nguyên âm.
 - `k_2/` đến `k_5/`: prediction, đủ 5*K khoảng cách, centroid, metric và confusion matrix.

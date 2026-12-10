@@ -1,0 +1,120 @@
+{
+  "task": "bt2",
+  "run_id": "advanced_kmeans_v1",
+  "mode": "advanced",
+  "stage": "advanced K-means K=2,3,4,5",
+  "status": "PASS",
+  "n_mfcc": 13,
+  "baseline": {
+    "labels": [
+      "a",
+      "e",
+      "i",
+      "o",
+      "u"
+    ],
+    "confusion_matrix": [
+      [
+        13,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        12,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        11,
+        0,
+        2
+      ],
+      [
+        5,
+        1,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        12
+      ]
+    ],
+    "n_expected": 70,
+    "n_success": 70,
+    "n_failed": 0,
+    "n_correct": 56,
+    "accuracy": 0.8,
+    "failed_policy": "failed files count as incorrect"
+  },
+  "advanced_kmeans_status": "complete",
+  "accuracy_by_k": {
+    "2": 0.9285714285714286,
+    "3": 0.8714285714285714,
+    "4": 0.9,
+    "5": 0.8714285714285714
+  },
+  "best_k": 2,
+  "best_k_metrics": {
+    "labels": [
+      "a",
+      "e",
+      "i",
+      "o",
+      "u"
+    ],
+    "confusion_matrix": [
+      [
+        12,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        13,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        13,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        13,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        14
+      ]
+    ],
+    "n_expected": 70,
+    "n_success": 70,
+    "n_failed": 0,
+    "n_correct": 65,
+    "accuracy": 0.9285714285714286,
+    "failed_policy": "failed files count as incorrect"
+  }
+}

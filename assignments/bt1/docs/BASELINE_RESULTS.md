@@ -1,6 +1,6 @@
 # BT1 Baseline Results
 
-Nguồn: lần chạy thật `results/bt1/baseline_v1` ngày 03/12/2026. Baseline không dùng normalization, pre-emphasis hoặc tuning trên test.
+Nguồn: lần chạy thật `assignments/bt1/results/baseline_v1` ngày 03/12/2026. Baseline không dùng normalization, pre-emphasis hoặc tuning trên test.
 
 ## Dataset và pipeline
 

@@ -1,0 +1,26 @@
+{
+  "run_id": "l2_comparison_512",
+  "selection_data": "train-only GroupKFold by speaker_id",
+  "n_fft": 512,
+  "best_normalization": "l2",
+  "results": [
+    {
+      "normalization": "none",
+      "n_fft": 512,
+      "n_folds": 5,
+      "mean_accuracy": 0.6906666666666668,
+      "std_accuracy": 0.05823324747179323,
+      "min_accuracy": 0.6333333333333333,
+      "max_accuracy": 0.7666666666666667
+    },
+    {
+      "normalization": "l2",
+      "n_fft": 512,
+      "n_folds": 5,
+      "mean_accuracy": 0.8653333333333334,
+      "std_accuracy": 0.06706547381311623,
+      "min_accuracy": 0.7666666666666667,
+      "max_accuracy": 0.9333333333333333
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "task": "bt2",
+  "run_id": "baseline_v1",
+  "stage": "basic BT2 baseline only",
+  "status": "PASS",
+  "n_mfcc": 13,
+  "advanced_kmeans_status": "not_started",
+  "labels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "confusion_matrix": [
+    [
+      13,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      12,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      11,
+      0,
+      2
+    ],
+    [
+      5,
+      1,
+      0,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      12
+    ]
+  ],
+  "n_expected": 70,
+  "n_success": 70,
+  "n_failed": 0,
+  "n_correct": 56,
+  "accuracy": 0.8,
+  "failed_policy": "failed files count as incorrect"
+}

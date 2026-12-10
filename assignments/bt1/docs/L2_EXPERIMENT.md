@@ -49,4 +49,4 @@ L2 là candidate hợp lệ vì cải thiện cả validation train-only và tes
 .\.venv\Scripts\python.exe assignments\bt1\run.py --normalization l2
 ```
 
-Mọi output của hai lệnh đều nằm dưới `results/bt1/<run_id>/`; không tạo output BT1 ngang hàng với thư mục `results/bt1`.
+Mọi output mới của hai lệnh đều nằm dưới `assignments/bt1/results/<run_id>/`.

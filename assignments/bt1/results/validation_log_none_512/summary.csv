@@ -1,0 +1,2 @@
+magnitude_transform,normalization,n_fft,n_folds,mean_accuracy,std_accuracy,min_accuracy,max_accuracy
+log1p,none,512,5,0.8186666666666668,0.1295633693088701,0.64,0.9666666666666667

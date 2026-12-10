@@ -1,0 +1,45 @@
+{
+  "task": "bt1",
+  "run_id": "20261203_223614",
+  "status": "PASS",
+  "best_n_fft": 512,
+  "best_accuracy": 0.8,
+  "results": [
+    {
+      "n_fft": 512,
+      "n_correct": 56,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.8,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    },
+    {
+      "n_fft": 1024,
+      "n_correct": 56,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.8,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    },
+    {
+      "n_fft": 2048,
+      "n_correct": 56,
+      "n_success": 70,
+      "n_failed": 0,
+      "n_expected": 70,
+      "accuracy": 0.8,
+      "train_frame_min": 3,
+      "train_frame_max": 13,
+      "test_frame_min": 6,
+      "test_frame_max": 12
+    }
+  ]
+}

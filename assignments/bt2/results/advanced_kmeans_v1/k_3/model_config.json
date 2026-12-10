@@ -1,0 +1,53 @@
+{
+  "type": "kmeans_per_vowel_on_all_stable_frames",
+  "n_mfcc": 13,
+  "k": 3,
+  "total_centroids": 15,
+  "seed": 42,
+  "label_seed_policy": "seed + label_index",
+  "n_init": 20,
+  "algorithm": "lloyd",
+  "distance": "euclidean",
+  "decision": "minimum among all 5*K distances",
+  "inertia_by_label": {
+    "a": 419857.5669630913,
+    "e": 416416.605262051,
+    "i": 377678.7448271178,
+    "o": 420010.41981278965,
+    "u": 265218.6459537234
+  },
+  "iterations_by_label": {
+    "a": 9,
+    "e": 7,
+    "i": 10,
+    "o": 8,
+    "u": 9
+  },
+  "cluster_sizes_by_label": {
+    "a": [
+      108,
+      57,
+      69
+    ],
+    "e": [
+      92,
+      50,
+      94
+    ],
+    "i": [
+      68,
+      107,
+      44
+    ],
+    "o": [
+      65,
+      59,
+      116
+    ],
+    "u": [
+      69,
+      94,
+      49
+    ]
+  }
+}

@@ -52,7 +52,7 @@ def compare_normalizations(
     project_root: str | Path,
     *,
     config_path: str | Path = "assignments/bt1/config.yaml",
-    output_root: str | Path = "results/bt1",
+    output_root: str | Path = "assignments/bt1/results",
     run_id: str | None = None,
     n_fft: int = 512,
     pre_emphasis: float = 0.0,
@@ -103,7 +103,7 @@ def compare_normalizations(
     output_base = Path(output_root)
     if not output_base.is_absolute():
         output_base = root / output_base
-    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S")
+    resolved_run_id = run_id or datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     run_dir = output_base / resolved_run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     run_config = deepcopy(base_config)
@@ -303,7 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--config", default="assignments/bt1/config.yaml")
-    parser.add_argument("--output-root", default="results/bt1")
+    parser.add_argument("--output-root", default="assignments/bt1/results")
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--n-fft", type=int, choices=(512, 1024, 2048), default=512)
     parser.add_argument("--pre-emphasis", type=float, default=0.0)

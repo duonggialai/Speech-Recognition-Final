@@ -54,7 +54,7 @@
 - So sánh train-only: `linear + none` 69.07%, `log1p + none` 81.87%, `linear + l2` 86.53% mean accuracy.
 - Quyết định: giữ kết quả `log1p + none` ở mức validation và không chạy trên test vì chưa vượt `linear + l2`.
 - Lý do: test không được dùng để lựa chọn hoặc tiếp tục tối ưu cấu hình.
-- Bằng chứng: `results/bt1/validation_log_none_512/`.
+- Bằng chứng: `assignments/bt1/results/validation_log_none_512/`.
 - Trạng thái: REJECTED_AS_FINAL_CANDIDATE.
 
 ## BT1-D007 - Chọn log1p kết hợp L2 bằng validation

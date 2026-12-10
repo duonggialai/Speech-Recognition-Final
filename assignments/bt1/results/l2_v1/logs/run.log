@@ -1,0 +1,10 @@
+BT1 run_id=l2_v1
+normalization=l2
+dataset train={'files': 140, 'speakers': 28, 'labels': {'a': 28, 'e': 28, 'i': 28, 'o': 28, 'u': 28}, 'failed': 0} test={'files': 70, 'speakers': 14, 'labels': {'a': 14, 'e': 14, 'i': 14, 'o': 14, 'u': 14}, 'failed': 0}
+start N_FFT=512
+finish N_FFT=512: correct=61/70, accuracy=0.871429, failed=0
+start N_FFT=1024
+finish N_FFT=1024: correct=61/70, accuracy=0.871429, failed=0
+start N_FFT=2048
+finish N_FFT=2048: correct=61/70, accuracy=0.871429, failed=0
+PASS: best N_FFT=512, accuracy=0.871429

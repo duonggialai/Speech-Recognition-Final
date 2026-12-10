@@ -13,7 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--config", default="assignments/bt2/config.yaml")
-    parser.add_argument("--output-root", default="results/bt2")
+    parser.add_argument("--output-root", default="assignments/bt2/results")
     parser.add_argument("--run-id", default=None)
     parser.add_argument(
         "--mode",

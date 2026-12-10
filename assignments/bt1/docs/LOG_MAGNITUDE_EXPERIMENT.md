@@ -22,7 +22,7 @@ Chỉ 28 speaker train được chia thành 5 fold theo `speaker_id`; không dù
 .\.venv\Scripts\python.exe assignments\bt1\validation.py --project-root . --n-fft 512 --magnitude-transform log1p --normalization none --run-id validation_log_none_512
 ```
 
-Bằng chứng đầy đủ nằm trong `results/bt1/validation_log_none_512/`.
+Bằng chứng đầy đủ nằm trong `assignments/bt1/results/validation_log_none_512/`.
 
 ## Kết hợp log1p với L2
 
@@ -50,4 +50,4 @@ Lệnh tái lập cấu hình kết hợp:
 .\.venv\Scripts\python.exe assignments\bt1\run.py --project-root . --magnitude-transform log1p --normalization l2 --run-id log_l2_v1
 ```
 
-Bằng chứng nằm trong `results/bt1/validation_log_l2_512/` và `results/bt1/log_l2_v1/`.
+Bằng chứng nằm trong `assignments/bt1/results/validation_log_l2_512/` và `assignments/bt1/results/log_l2_v1/`.

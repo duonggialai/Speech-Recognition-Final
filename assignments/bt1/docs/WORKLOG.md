@@ -100,6 +100,13 @@
 
 ## Mẫu ghi lần làm việc tiếp theo
 
+## 09/12/2026 - Minh họa không gian FFT hai chiều
+
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt1\visualize_2d.py`.
+- Dùng config run `log_l2_v1`, tái trích 140 vector file train; vẽ FFT bin 16 (500 Hz) và 48 (1500 Hz), cùng năm prototype FFT512.
+- Xuất PNG và CSV tọa độ trong `docs/assets/`; không thay đổi model, prediction hay accuracy.
+- Hai chiều được cố định trước và chỉ minh họa phép chiếu của vector 512 chiều.
+
 - Thời gian:
 - Commit trước khi chạy:
 - Mục tiêu:
@@ -108,3 +115,16 @@
 - Vấn đề phát hiện:
 - Thay đổi thực hiện:
 - Việc tiếp theo:
+
+## 10/12/2026 - Chuyển nơi lưu các run BT1
+
+- Kết quả run BT1 được đưa từ `results/bt1/` vào `assignments/bt1/results/`; cấu hình mặc định của `run.py`, `validation.py` và script minh họa 2D đã đổi theo đường dẫn mới.
+- Chỉ giữ các run có dự đoán riêng hoặc bằng chứng validation cần thiết. Các cặp trùng được so theo từng `sample_id`, dự đoán, Đúng/Sai và trạng thái; danh sách nằm ở `../results/README.md`.
+- Các dòng cũ của nhật ký giữ nguyên để thể hiện đường dẫn tại thời điểm từng thí nghiệm được chạy.
+
+## 10/12/2026 - Hình kết quả cho từng phiên bản BT1
+
+- Lệnh: `.\.venv\Scripts\python.exe assignments\bt1\plot_results.py`.
+- Từ CSV/JSON của 4 run test, tạo hình gồm năm vector FFT, accuracy theo N_FFT, confusion matrix và bảng đúng/sai của 14 người test.
+- Từ 5 run validation giữ lại, tạo biểu đồ từng fold và một hình so sánh chung; các hình này ghi rõ là train-only validation.
+- Thêm hình waveform và vùng 1/3 giữa từ một prediction baseline đã lưu. Không huấn luyện hay thay đổi prediction.

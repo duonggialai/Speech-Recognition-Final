@@ -1,0 +1,12 @@
+{
+  "n_mfcc": 13,
+  "fit_scope": "all stable frames from all 28 training speakers",
+  "frames_by_label": {
+    "a": 234,
+    "e": 236,
+    "i": 219,
+    "o": 240,
+    "u": 212
+  },
+  "total_frames": 1141
+}

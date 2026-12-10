@@ -1,0 +1,23 @@
+{
+  "run_id": "validation_smoothing_5_log_l2_512",
+  "selection_data": "train-only GroupKFold by speaker_id",
+  "n_fft": 512,
+  "pre_emphasis": 0.0,
+  "magnitude_transform": "log1p",
+  "frequency_smoothing_bins": 5,
+  "best_normalization": "l2",
+  "results": [
+    {
+      "pre_emphasis": 0.0,
+      "magnitude_transform": "log1p",
+      "frequency_smoothing_bins": 5,
+      "normalization": "l2",
+      "n_fft": 512,
+      "n_folds": 5,
+      "mean_accuracy": 0.9200000000000002,
+      "std_accuracy": 0.03299831645537222,
+      "min_accuracy": 0.88,
+      "max_accuracy": 0.9666666666666667
+    }
+  ]
+}

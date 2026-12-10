@@ -1,6 +1,6 @@
 # BT2-B - Kết quả nâng cao K-means
 
-Nguồn: run thật `results/bt2/advanced_kmeans_v1` ngày 04/12/2026.
+Nguồn: run thật `assignments/bt2/results/advanced_kmeans_v1` ngày 04/12/2026.
 
 ## Cấu hình cố định
 

@@ -1,0 +1,21 @@
+{
+  "run_id": "validation_preemphasis_095_log_l2_512",
+  "selection_data": "train-only GroupKFold by speaker_id",
+  "n_fft": 512,
+  "pre_emphasis": 0.95,
+  "magnitude_transform": "log1p",
+  "best_normalization": "l2",
+  "results": [
+    {
+      "pre_emphasis": 0.95,
+      "magnitude_transform": "log1p",
+      "normalization": "l2",
+      "n_fft": 512,
+      "n_folds": 5,
+      "mean_accuracy": 0.8773333333333333,
+      "std_accuracy": 0.04179314138308662,
+      "min_accuracy": 0.8333333333333334,
+      "max_accuracy": 0.9333333333333333
+    }
+  ]
+}

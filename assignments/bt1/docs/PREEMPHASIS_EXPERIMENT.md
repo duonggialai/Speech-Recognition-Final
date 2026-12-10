@@ -41,4 +41,4 @@ Pre-emphasis không cải thiện `/i/`, chỉ tăng `/o/` một mẫu nhưng l�
 .\.venv\Scripts\python.exe assignments\bt1\validation.py --project-root . --n-fft 512 --pre-emphasis 0.97 --magnitude-transform log1p --normalization l2 --run-id validation_preemphasis_097_log_l2_512
 ```
 
-Bằng chứng đầy đủ nằm trong ba thư mục run tương ứng dưới `results/bt1/`.
+Bằng chứng prediction của `alpha=0` nằm trong `validation_log_l2_512/`; `alpha=0.95` nằm trong `validation_preemphasis_095_log_l2_512/`. Run `alpha=0.97` cho cùng dự đoán như `0.95`, nên chỉ giữ một bản kết quả. Các số liệu của cả ba cấu hình vẫn được ghi trong bảng trên.

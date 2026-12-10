@@ -1,0 +1,6 @@
+run_id=validation_log_none_512
+magnitude_transform=log1p
+normalizations=none
+n_fft=512
+validation_seed=42
+best_normalization=none mean_accuracy=0.818667

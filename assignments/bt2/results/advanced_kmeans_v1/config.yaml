@@ -1,0 +1,111 @@
+project:
+  name: speechlab
+  seed: 42
+  output_root: results
+  cache_dir: data/cache
+data:
+  vowels:
+    train_dir: Dataset_vowels/NguyenAmHuanLuyen-16k
+    test_dir: Dataset_vowels/NguyenAmKiemThu-16k
+    split_manifest: configs/vowel_split.csv
+    split_mode: manifest_override
+    labels:
+    - a
+    - e
+    - i
+    - o
+    - u
+    expected_sample_rate: 16000
+    expected_speakers_by_split:
+      train: 28
+      test: 14
+    expected_files_by_split:
+      train: 140
+      test: 70
+    split_status: official_physical_split_28_train_14_test
+  words:
+    train_dir: data/raw/words/train
+    test_dir: null
+    text_labels: null
+    status: missing
+audio:
+  target_sample_rate: 16000
+  mono_policy: downmix_if_needed
+  fail_on_empty: true
+  fail_on_non_finite: true
+framing:
+  frame_length_ms: 25.0
+  hop_length_ms: 10.0
+  window: hamming
+  center: false
+  pad_end: false
+  status: baseline_stage1_verified
+endpoint:
+  method: short_time_energy
+  keep_contiguous_region: true
+  threshold_strategy: estimate_from_edge_silence
+  fallback: error
+  edge_fraction: 0.15
+  noise_multiplier: 5.0
+  relative_floor: 0.05
+  minimum_speech_ms: 80.0
+  maximum_gap_ms: 30.0
+  padding_ms: 20.0
+  status: baseline_stage1_verified
+validation:
+  group_field: speaker_id
+  n_splits: 5
+  shuffle_groups: true
+  seed: 42
+runtime:
+  workers: 1
+  fail_fast: false
+  log_level: INFO
+task: bt2
+region:
+  source: detected_speech
+  stable_fraction: middle_third
+features:
+  type: mfcc
+  n_mfcc: 13
+  n_fft: 512
+  n_mels: 40
+  fmin: 0.0
+  fmax: 8000.0
+  include_c0: true
+  replace_c0_with_log_energy: false
+  status: baseline_stage1_c0_included
+model:
+  type: two_level_mean_prototype
+  distance: euclidean
+  decision: minimum_distance
+advanced:
+  status: implemented
+  clustering: kmeans_per_label_on_train_frames
+  k:
+  - 2
+  - 3
+  - 4
+  - 5
+  n_init: 20
+  algorithm: lloyd
+  seed_source: project.seed
+  fit_data: all_stable_mfcc_frames_per_label
+  test_vector: mean_stable_mfcc_frames
+  reporting_best_k_tie_break: smallest_k
+evaluation:
+  label_order:
+  - a
+  - e
+  - i
+  - o
+  - u
+  export_predictions: true
+  export_prototypes: true
+  export_all_centroid_distances: true
+run:
+  run_id: advanced_kmeans_v1
+  mode: advanced
+  stage: advanced K-means K=2,3,4,5
+  seed: 42
+  failed_test_policy: failed files count as incorrect

@@ -1,0 +1,6 @@
+BT2 basic baseline run_id=baseline_v1
+stage=basic MFCC mean-prototype baseline; advanced K-means not started
+seed=42
+dataset train={'files': 140, 'speakers': 28, 'labels': {'a': 28, 'e': 28, 'i': 28, 'o': 28, 'u': 28}, 'failed': 0} test={'files': 70, 'speakers': 14, 'labels': {'a': 14, 'e': 14, 'i': 14, 'o': 14, 'u': 14}, 'failed': 0}
+finish baseline: correct=56/70, accuracy=0.800000, failed=0
+PASS: baseline accuracy=0.800000, failed=0

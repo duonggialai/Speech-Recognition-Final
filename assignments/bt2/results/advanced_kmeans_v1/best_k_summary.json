@@ -1,0 +1,82 @@
+{
+  "selection_purpose": "reporting required confusion matrix only",
+  "selection_source": "highest observed official test accuracy among fixed K=2,3,4,5",
+  "tie_break": "smallest K",
+  "not_used_for": "tuning preprocessing, seed, thresholds, or retraining",
+  "n_mfcc": 13,
+  "best_k": 2,
+  "labels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "confusion_matrix": [
+    [
+      12,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      13,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      13,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      13,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      14
+    ]
+  ],
+  "n_expected": 70,
+  "n_success": 70,
+  "n_failed": 0,
+  "n_correct": 65,
+  "accuracy": 0.9285714285714286,
+  "failed_policy": "failed files count as incorrect",
+  "highlights": {
+    "most_correct": {
+      "label": "u",
+      "count": 14,
+      "cell": [
+        4,
+        4
+      ]
+    },
+    "most_misrecognized": {
+      "label": "a",
+      "total_errors": 2,
+      "row": 0
+    },
+    "largest_confusion_pair": {
+      "true_label": "a",
+      "predicted_label": "e",
+      "count": 1,
+      "cell": [
+        0,
+        1
+      ]
+    }
+  }
+}

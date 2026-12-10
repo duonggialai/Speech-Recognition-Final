@@ -1,0 +1,6 @@
+label,n_expected,n_correct,n_failed,accuracy,most_confused_with,most_confused_count
+a,14,12,0,0.8571428571428571,i,1
+e,14,12,0,0.8571428571428571,o,2
+i,14,13,0,0.9285714285714286,u,1
+o,14,10,0,0.7142857142857143,a,2
+u,14,9,0,0.6428571428571429,i,5

@@ -1,6 +1,6 @@
 # BT2-A - Kết quả baseline MFCC K=1
 
-Nguồn: phần `baseline_k1/` trong run thật `results/bt2/baseline_v1` ngày 04/12/2026.
+Nguồn: phần `baseline_k1/` trong run thật `assignments/bt2/results/baseline_v1` ngày 04/12/2026.
 
 ## Cấu hình
 
