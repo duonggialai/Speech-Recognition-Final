@@ -13,7 +13,7 @@
 | --- | --- |
 | Nguyễn Văn Tài | 102230371 | BT1,2
 | Nguyễn Văn Dương | 102230341 | BT3
-| Lưu Hoàng Phúc | Chưa xác nhận trong báo cáo | BT4
+| Lưu Hoàng Phúc | 102230366 | BT4
 
 ## 1. Tổng quan và dữ liệu
 
