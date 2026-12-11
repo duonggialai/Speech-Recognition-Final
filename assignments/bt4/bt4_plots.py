@@ -7,9 +7,10 @@ import numpy as np
 import bt4
 
 
-def publish(fig, folder, name):
+def publish(fig, folder, name, *, show=True):
     fig.savefig(folder / f"{name}.png", dpi=180, bbox_inches="tight", facecolor="white")
-    plt.show()
+    if show:
+        plt.show()
     plt.close(fig)
 
 
@@ -148,7 +149,7 @@ def viterbi_figure(x, analysis, path, cfg, title):
     return fig
 
 
-def show_viterbi(samples, predictions, cfg, bundle, destination, heading):
+def show_viterbi(samples, predictions, cfg, bundle, destination, heading, *, show=True):
     by_path = {row["path"]: row for row in predictions}
     path_rows = []
     for i, record in enumerate(samples, 1):
@@ -166,7 +167,7 @@ def show_viterbi(samples, predictions, cfg, bundle, destination, heading):
         title = (f"{heading} · {record.path.name} · thật {row['true_label']} "
                  f"· dự đoán {row['pred_label']}")
         publish(viterbi_figure(x, analysis, path, cfg, title),
-                destination, f"viterbi_{i:02d}_{record.path.stem}")
+                destination, f"viterbi_{i:02d}_{record.path.stem}", show=show)
         path_rows.extend(dict(path=row["path"], frame=j, time_s=t, state=n, error="")
                          for j, (t, n) in enumerate(zip(analysis.times, path)))
     bt4.write_csv(destination / "viterbi_paths.csv", path_rows)
