@@ -37,36 +37,41 @@ def write_json(path, data):
 
 def write_report(output, run, metrics, mistakes, examples):
     cfg = run["features"]
+    accuracy = f"{metrics['accuracy']:.2%}".replace(".", ",")
     result = (f"**{metrics['correct']}/{metrics['total']} WAV đúng "
-              f"({metrics['accuracy']:.2%})**, "
+              f"({accuracy})**, "
               f"{metrics['wrong']} nhận dạng sai, {metrics['errors']} lỗi xử lý.")
-    lines = ["# Kết quả kiểm thử BT4", "", result, "",
-             f"Tập WAV `{run['test_dir']}` · Model `{run['model']}` · {run['created_at']}", "",
-             "## Cách đọc kết quả", "",
-             f"- Cắt biên bằng STE và dò MA trong {cfg['ma_refine_ms']} ms, sau đó trích MFCC39 "
+    title = "Kết quả kiểm thử BT4" if run["selected_model"] else "Kết quả chạy thử BT4"
+    lines = [f"# {title}", "", result, "",
+             "## 1. Dữ liệu và cấu hình", "",
+             f"Tập WAV `{Path(run['test_dir']).name}` · Model `{Path(run['model']).name}` · {run['created_at']}", "",
+             f"Cắt biên bằng STE và dò MA trong {cfg['ma_refine_ms']} ms, sau đó trích MFCC39 "
              f"trên khung {cfg['frame_ms']} ms, bước {cfg['hop_ms']} ms.",
-             f"- So điểm Forward của {run['words']} mô hình từ "
+             f"So điểm Forward của {run['words']} mô hình từ "
              f"({run['states']} state, {run['mixes']} Gaussian đường chéo mỗi state). "
-             "Nhãn dự đoán là từ có điểm cao nhất. Nhãn thật được tra từ mã từ trong tên WAV.",
-             f"- Xử lý thành công {metrics['processed']}/{metrics['total']} WAV. "
-             "Accuracy lấy số đúng chia toàn bộ WAV tìm thấy, kể cả WAV lỗi.",
-             "- Hàng của ma trận là nhãn thật, cột là nhãn dự đoán. WAV lỗi không có nhãn "
-             "dự đoán nên được ghi trong CSV và nằm ngoài ma trận.", "",
-             "![Ma trận nhầm lẫn](confusion_test.png)", ""]
+             "Nhãn dự đoán là từ có điểm cao nhất. Nhãn thật được tra từ mã từ trong tên WAV.", ""]
     if run["speaker_code_overlap"]:
         codes = ", ".join(run["speaker_code_overlap"])
         lines += [f"Mã người nói trùng với train: **{codes}**. Đối chiếu với GV xem mã có "
                   "được đánh lại giữa hai bộ hay trỏ đến cùng người nói.", ""]
-    lines += ["## Nhận xét từ dữ liệu kiểm thử", ""]
+    lines += ["## 2. Kết quả kiểm thử", "", "| Chỉ số | Kết quả |", "| --- | ---: |",
+              f"| Tổng số WAV | {metrics['total']} |", f"| Xử lý thành công | {metrics['processed']} |",
+              f"| Đúng | {metrics['correct']} |", f"| Nhận dạng sai | {metrics['wrong']} |",
+              f"| Lỗi xử lý | {metrics['errors']} |", f"| Accuracy | {accuracy} |", "",
+              "Accuracy lấy số đúng chia toàn bộ WAV tìm thấy, kể cả WAV lỗi.", "",
+              "## 3. Ma trận nhầm lẫn và giải thích", "",
+              "![Ma trận nhầm lẫn](confusion_test.png)", "",
+              "Hàng là nhãn thật, cột là nhãn dự đoán. WAV lỗi được ghi trong CSV và nằm ngoài ma trận.", ""]
     if mistakes:
-        lines += [f"- **{true} → {pred}**: {count} WAV." for (true, pred), count in mistakes.most_common(3)]
-        lines += ["", "Các cặp trên được đếm trực tiếp từ dự đoán. Cần nghe lại WAV tương ứng "
-                  "để xác định nguyên nhân âm học."]
+        lines += ["Các cặp bị nhầm nhiều nhất trong lần chạy này:", ""]
+        lines += [f"- **{true} → {pred}** ({count} WAV)." for (true, pred), count in mistakes.most_common(3)]
+        lines += ["", "Ở các mẫu nhầm, mô hình của từ dự đoán đứng đầu bảng xếp hạng theo điểm Forward. "
+                  "Cần nghe lại WAV tương ứng để xác định nguyên nhân âm học."]
     elif metrics["processed"]:
         lines += ["Các WAV xử lý thành công đều được nhận dạng đúng."]
     else:
         lines += ["Chưa có WAV nào xử lý thành công. Xem cột `error` trong bảng dự đoán để kiểm tra dữ liệu."]
-    lines += ["", "## Chuỗi trạng thái Viterbi", "",
+    lines += ["", "## 4. Chuỗi trạng thái Viterbi", "",
               f"Chọn ngẫu nhiên tối đa 5 WAV đã có dự đoán, seed **{run['seed']}**. "
               "Hình đọc từ trên xuống gồm waveform và vùng giữ lại, MFCC39, rồi state theo thời gian. "
               "Viterbi tìm đường state tối ưu bên trong mô hình có điểm Forward cao nhất.", ""]
@@ -150,7 +155,8 @@ def evaluate(test_dir, model, output_root):
 
     first_model = next(iter(bundle["models"].values()))
     run = {"created_at": now.isoformat(timespec="seconds"), "test_dir": str(test_dir),
-           "model": str(model), "model_sha256": sha256(model), "seed": SEED, "words": len(labels),
+           "model": str(model), "model_sha256": sha256(model), "selected_model": model == DEFAULT_MODEL,
+           "seed": SEED, "words": len(labels),
            "states": first_model.n_components, "mixes": first_model.n_mix, "features": asdict(cfg),
            "speaker_code_overlap": sorted(train_speakers & {r.speaker for r in records}),
            "viterbi_samples": [r.path.relative_to(test_dir).as_posix() for r in samples],
