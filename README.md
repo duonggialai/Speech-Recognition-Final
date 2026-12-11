@@ -9,11 +9,11 @@
 
 **Thành viên nhóm** (theo báo cáo hiện tại):
 
-| Sinh viên | Mã số sinh viên |
-| --- | --- |
-| Nguyễn Văn Tài | 102230371 | BT1,2
-| Nguyễn Văn Dương | 102230341 | BT3
-| Lưu Hoàng Phúc | 102230366 | BT4
+| Sinh viên | Mã số sinh viên | BT | ID
+| --- | --- | --- | --- |
+| Nguyễn Văn Dương | 102230341 | BT1,2 | duonggialai
+| Nguyễn Văn Tài | 102230371 | BT3 | nvttai05
+| Lưu Hoàng Phúc | 102230366 | BT4 | PhucLuu2809
 
 ## 1. Tổng quan và dữ liệu
 
